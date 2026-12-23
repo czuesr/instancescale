@@ -39,7 +39,7 @@ docker compose --profile deps up -d
 - PostgreSQL `localhost:5432`，库名 `instancescale_user`，用户 `postgres`，密码来自 `POSTGRES_PASSWORD`（默认 `instancescale`）
 - Redis `localhost:6379`，密码来自 `REDIS_PASSWORD`（默认 `instancescale`）
 - RocketMQ NameServer `127.0.0.1:9876`，Broker `127.0.0.1:10911`（Compose 会预创建模板 Topic）
-- MinIO `localhost:9000`，控制台 `localhost:9001`，默认账号 `instancescale` / `instancescale`。桶默认禁止匿名下载，文件走登录后的 `/api/file/download`
+- MinIO 兼容对象存储 `localhost:9000`，控制台 `localhost:9001`，默认账号 `instancescale` / `instancescale`。Compose 使用 `pgsty/silo`，因为 `minio/minio` 已不能匿名拉取。桶默认禁止匿名下载，文件走登录后的 `/api/file/download`
 - 多实例部署时为每个副本设置不同的 `INSTANCESCALE_WORKER_ID`（0-31）
 
 首次创建 Postgres 卷时，Compose 会自动执行 `instancescale-template/sql.sql`，写入表结构和演示数据（商品 `id=1`、用户 `U-DEMO-001`）。
