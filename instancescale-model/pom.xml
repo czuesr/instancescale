@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.instancescale</groupId>
+        <artifactId>instancescale-parent</artifactId>
+        <version>1.0-SNAPSHOT</version>
+        <relativePath>../instancescale-parent/pom.xml</relativePath>
+    </parent>
+
+    <artifactId>instancescale-model</artifactId>
+    <!-- jar 包装：无源码，传递依赖 core + mybatis，业务可只声明 instancescale-model -->
+    <packaging>jar</packaging>
+    <name>instancescale-model</name>
+    <description>基础模型门面（聚合 instancescale-model-core 与 instancescale-model-mybatis）</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.instancescale</groupId>
+            <artifactId>instancescale-model-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.instancescale</groupId>
+            <artifactId>instancescale-model-mybatis</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+    </dependencies>
+</project>
+

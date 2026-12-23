@@ -1,0 +1,9 @@
+# Keep scripts and CI files on LF so Linux runners and bash do not see CR.
+* text=auto
+*.sh text eol=lf
+*.bash text eol=lf
+*.ps1 text eol=lf
+.yml text eol=lf
+*.yaml text eol=lf
+*.sql text eol=lf
+*.md text eol=lf

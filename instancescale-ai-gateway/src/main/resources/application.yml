@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: ai-gateway
+  autoconfigure:
+    exclude: org.springframework.ai.model.openai.autoconfigure.OpenAiAudioSpeechAutoConfiguration,org.springframework.ai.model.openai.autoconfigure.OpenAiModerationAutoConfiguration,org.springframework.ai.model.openai.autoconfigure.OpenAiEmbeddingAutoConfiguration,org.springframework.ai.model.openai.autoconfigure.OpenAiAudioTranscriptionAutoConfiguration,org.springframework.ai.model.openai.autoconfigure.OpenAiImageAutoConfiguration
+  ai:
+    openai:
+      chat:
+        options:
+          model: deepseek-r1
+        base-url: https://dashscope.aliyuncs.com/compatible-mode
+        api-key: ${INSTANCESCALE_AI_API_KEY:${AI_API_KEY:}}
+
+server:
+  port: 9092
+
+instancescale:
+  ai:
+    gateway:
+      agents:
+        - name: chat-agent
+          url: http://localhost:9091
+        # - name: customer-agent
+        #   url: http://localhost:9093
+        # - name: logistics-agent
+        #   url: http://localhost:9094

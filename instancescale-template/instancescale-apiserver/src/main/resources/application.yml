@@ -1,0 +1,199 @@
+server:
+  port: 8080
+  shutdown: graceful
+  tomcat:
+    max-http-form-post-size: 2MB
+    max-swallow-size: 2MB
+
+spring:
+  application:
+    name: instancescale-template
+  jackson:
+    time-zone: UTC
+    deserialization:
+      fail-on-unknown-properties: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  cloud:
+    discovery:
+      enabled: false
+      client:
+        health-indicator:
+          enabled: false
+        composite-indicator:
+          enabled: false
+    openfeign:
+      circuitbreaker:
+        enabled: false
+  autoconfigure:
+    exclude:
+      # Feign 熔断走 instancescale-feign；Cloud Resilience4j 自动配置仍引用 Boot3 类型
+      - org.springframework.cloud.circuitbreaker.resilience4j.Resilience4JAutoConfiguration
+  datasource:
+    url: jdbc:postgresql://localhost:5432/instancescale_user
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:instancescale}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: instancescale-template
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-init-sql: SET TIME ZONE 'UTC'
+  data:
+    redis:
+      repositories:
+        enabled: false
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:instancescale}
+      timeout: 2000ms
+
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.instancescale.template.persistence.po
+  global-config:
+    db-config:
+      id-type: assign_id
+      db-type: postgresql
+      logic-delete-field: deleted
+      logic-delete-value: true
+      logic-not-delete-value: false
+  configuration:
+    map-underscore-to-camel-case: true
+    default-statement-timeout: 30
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+logging:
+  level:
+    com.instancescale.template: INFO
+    com.instancescale.template.persistence.mapper: INFO
+    org.springdoc.core.events.SpringDocAppInitializer: ERROR
+
+rocketmq:
+  name-server: 127.0.0.1:9876
+  producer:
+    group: instancescale-producer-group
+
+instancescale:
+  security:
+    gateway-token: ${INSTANCESCALE_SECURITY_GATEWAY_TOKEN:}
+    bind-user-no-header: false
+  template:
+    login:
+      ttl-hours: 168
+      max-sessions: 5
+    # 本地演示密钥，仅限本机开发。生产必须设置 TEMPLATE_FIELD_KEY（openssl rand -base64 32）
+    field-key: ${TEMPLATE_FIELD_KEY:gpH04CwivnR23vl817R3ZNnVerkgGk/SS2LLx86N4dY=}
+    self-url: http://127.0.0.1:${server.port:8080}
+  file:
+    policy:
+      max-bytes: 5242880
+    minio:
+      endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:9000}
+      access-key: ${MINIO_ACCESS_KEY:instancescale}
+      secret-key: ${MINIO_SECRET_KEY:instancescale}
+      bucket: ${MINIO_BUCKET:instancescale}
+      read-path: ${MINIO_READ_PATH:http://127.0.0.1:9000}
+  ratelimit:
+    mode: redis
+    algorithm: sliding
+    fail-open: false
+  job:
+    mode: local
+  monitor:
+    enabled: true
+    api:
+      enabled: true
+  redis:
+    serializer: protobuf
+  rocketmq:
+    enabled: true
+    health:
+      broker: ${ROCKETMQ_BROKER:127.0.0.1:10911}
+    topic-prefix: instancescale-
+    consumer-group-suffix: instancescale-
+    consumer:
+      max-reconsume-times: 3
+    local-message:
+      enabled: true
+      relay-interval-ms: 5000
+      compensation-interval-ms: 60000
+  feign:
+    enabled: true
+    retry:
+      enabled: true
+      max-attempts: 3
+      initial-backoff: 100ms
+      max-backoff: 1s
+      multiplier: 2.0
+    circuit-breaker:
+      enabled: true
+      failure-rate-threshold: 50
+      wait-duration-in-open-state: 10s
+      sliding-window-size: 10
+    statistics:
+      enabled: true
+      slow-call-threshold: 1s
+    okhttp:
+      enabled: true
+      connect-timeout: 5s
+      read-timeout: 10s
+  cache:
+    enabled: true
+  userlog:
+    consumer:
+      enabled: true
+  lock:
+    distributed-lock-prefix: "dl:"
+    prevent-duplication-prefix: "pd:"
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+  paths-to-match: /api/**, /feign/**
+  paths-to-exclude: /metrics/**
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+management:
+  info:
+    env:
+      enabled: true
+  health:
+    discovery:
+      enabled: false
+  endpoint:
+    health:
+      show-details: never
+      show-components: always
+    feignstats:
+      access: read-only
+  endpoints:
+    web:
+      discovery:
+        enabled: false
+      exposure:
+        include: health,info,prometheus,feignstats
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+info:
+  app:
+    name: instancescale-template
+    description: InstanceScale out-of-box template

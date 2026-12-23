@@ -1,0 +1,2 @@
+com.instancescale.job.config.LocalJobAutoConfiguration
+com.instancescale.job.config.JobAutoConfiguration

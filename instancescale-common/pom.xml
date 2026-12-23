@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.instancescale</groupId>
+        <artifactId>instancescale-parent</artifactId>
+        <version>1.0-SNAPSHOT</version>
+        <relativePath>../instancescale-parent/pom.xml</relativePath>
+    </parent>
+
+    <artifactId>instancescale-common</artifactId>
+    <!-- jar 门面：传递 common-core + common-starter -->
+    <packaging>jar</packaging>
+    <name>instancescale-common</name>
+    <description>通用模块门面（聚合 instancescale-common-core 与 instancescale-common-starter）</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.instancescale</groupId>
+            <artifactId>instancescale-common-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.instancescale</groupId>
+            <artifactId>instancescale-common-starter</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+    </dependencies>
+</project>

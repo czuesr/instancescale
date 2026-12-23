@@ -1,0 +1,6 @@
+com.instancescale.common.config.ContextConfig
+com.instancescale.common.config.GlobalExceptionHandleConfig
+com.instancescale.common.config.CommonAspectAutoConfiguration
+com.instancescale.common.config.SecurityHeadersAutoConfiguration
+com.instancescale.common.config.RequestSizeLimitAutoConfiguration
+com.instancescale.common.reactor.ReactorAutoConfiguration

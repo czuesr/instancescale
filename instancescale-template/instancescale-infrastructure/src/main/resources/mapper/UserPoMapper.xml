@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.instancescale.template.persistence.mapper.UserPoMapper">
+    <resultMap id="BaseResultMap" type="com.instancescale.template.persistence.po.UserPo">
+        <id column="id" property="id"/>
+        <result column="user_no" property="userNo"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="password" property="password"/>
+        <result column="avatar_fid" property="avatarFid"/>
+        <result column="nickname" property="nickname"/>
+        <result column="bio" property="bio"/>
+        <result column="status" property="status"/>
+        <result column="register_channel" property="registerChannel"/>
+        <result column="user_type" property="userType"/>
+        <result column="default_language" property="defaultLanguage"/>
+        <result column="email_notice_enabled" property="emailNoticeEnabled"/>
+        <result column="notification_enabled" property="notificationEnabled"/>
+        <result column="create_user_no" property="createUserNo"/>
+        <result column="create_user_nickname" property="createUserNickname"/>
+        <result column="create_time" property="createTime"/>
+        <result column="modify_user_no" property="modifyUserNo"/>
+        <result column="modify_user_nickname" property="modifyUserNickname"/>
+        <result column="modify_time" property="modifyTime"/>
+        <result column="version" property="version"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+</mapper>

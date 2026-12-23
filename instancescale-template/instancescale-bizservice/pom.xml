@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.instancescale</groupId>
+        <artifactId>instancescale-template</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>instancescale-bizservice</artifactId>
+
+    <name>instancescale-bizservice</name>
+    <description>业务服务层 - 领域服务、业务逻辑</description>
+
+    <dependencies>
+        <!-- 项目模块 -->
+        <dependency>
+            <groupId>io.instancescale</groupId>
+            <artifactId>instancescale-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.instancescale</groupId>
+            <artifactId>instancescale-infrastructure</artifactId>
+        </dependency>
+
+        <!-- Spring Boot -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+
+        <!-- Spring 事务 -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-tx</artifactId>
+        </dependency>
+
+        <!-- InstanceScale 通用模块 -->
+        <dependency>
+            <groupId>io.instancescale</groupId>
+            <artifactId>instancescale-common</artifactId>
+        </dependency>
+
+        <!-- InstanceScale RocketMQ -->
+        <dependency>
+            <groupId>io.instancescale</groupId>
+            <artifactId>instancescale-rocketmq</artifactId>
+        </dependency>
+
+        <!-- InstanceScale 用户操作日志 -->
+        <dependency>
+            <groupId>io.instancescale</groupId>
+            <artifactId>instancescale-userlog</artifactId>
+        </dependency>
+
+        <!-- InstanceScale 分布式锁 -->
+        <dependency>
+            <groupId>io.instancescale</groupId>
+            <artifactId>instancescale-lock</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.instancescale</groupId>
+            <artifactId>instancescale-monitor</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.instancescale</groupId>
+            <artifactId>instancescale-job</artifactId>
+        </dependency>
+
+        <!-- 注册密码哈希 -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.instancescale</groupId>
+            <artifactId>instancescale-crypto</artifactId>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+</project>

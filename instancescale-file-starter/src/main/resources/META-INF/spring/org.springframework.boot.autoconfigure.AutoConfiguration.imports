@@ -1,0 +1,2 @@
+com.instancescale.file.config.MinIOConfig
+com.instancescale.file.config.LocalFileStorageAutoConfiguration

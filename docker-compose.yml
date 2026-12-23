@@ -1,0 +1,187 @@
+# InstanceScale Framework
+#   .\scripts\up.ps1                         install into local Maven / volume
+#   docker compose --profile deps up -d      PostgreSQL + Redis + RocketMQ + MinIO for the template
+#   docker compose --profile observe up -d   Prometheus + Grafana
+services:
+  install:
+    profiles: ["install"]
+    image: maven:3.9-eclipse-temurin-17
+    working_dir: /src
+    volumes:
+      - ./:/src
+      - instancescale-m2:/root/.m2
+    command: ["mvn", "-B", "-Pall", "install"]
+
+  verify:
+    profiles: ["verify"]
+    image: maven:3.9-eclipse-temurin-17
+    working_dir: /src
+    volumes:
+      - ./:/src
+      - instancescale-m2:/root/.m2
+    command:
+      [
+        "mvn",
+        "-B",
+        "-pl",
+        "instancescale-monitor,instancescale-cache,instancescale-rocketmq",
+        "-am",
+        "test",
+      ]
+
+  postgres:
+    profiles: ["deps"]
+    image: postgres:16
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-instancescale}
+      POSTGRES_DB: instancescale_user
+      TZ: UTC
+      PGTZ: UTC
+    volumes:
+      - instancescale-pg:/var/lib/postgresql/data
+      - ./instancescale-template/sql.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d instancescale_user"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    profiles: ["deps"]
+    image: redis:7
+    ports:
+      - "127.0.0.1:6379:6379"
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-instancescale}", "--appendonly", "yes"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:-instancescale}
+    volumes:
+      - instancescale-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    profiles: ["deps"]
+    image: ${MINIO_IMAGE:-minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e}
+    command: ["server", "/data", "--console-address", ":9001"]
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-instancescale}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-instancescale}
+    volumes:
+      - instancescale-minio:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  minio-init:
+    profiles: ["deps"]
+    image: ${MINIO_IMAGE:-minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e}
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-instancescale}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-instancescale}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        mc alias set local http://minio:9000 "$$MINIO_ACCESS_KEY" "$$MINIO_SECRET_KEY"
+        mc mb --ignore-existing local/instancescale
+        mc anonymous set none local/instancescale
+    restart: "no"
+
+  rocketmq-namesrv:
+    profiles: ["deps"]
+    image: apache/rocketmq:5.3.2
+    ports:
+      - "127.0.0.1:9876:9876"
+    command: ["sh", "mqnamesrv"]
+    environment:
+      JAVA_OPT_EXT: "-Xms256m -Xmx256m -Xmn128m"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/9876'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  rocketmq-broker:
+    profiles: ["deps"]
+    image: apache/rocketmq:5.3.2
+    depends_on:
+      rocketmq-namesrv:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:10909:10909"
+      - "127.0.0.1:10911:10911"
+      - "127.0.0.1:10912:10912"
+    environment:
+      NAMESRV_ADDR: rocketmq-namesrv:9876
+      JAVA_OPT_EXT: "-Xms512m -Xmx512m -Xmn256m"
+    volumes:
+      - ./docker/rocketmq/broker.conf:/home/rocketmq/broker.conf:ro
+    command: ["sh", "mqbroker", "-n", "rocketmq-namesrv:9876", "-c", "/home/rocketmq/broker.conf"]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/10911'"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+
+  rocketmq-init:
+    profiles: ["deps"]
+    image: apache/rocketmq:5.3.2
+    depends_on:
+      rocketmq-broker:
+        condition: service_healthy
+    # 与 Broker 共享网络，才能连上 brokerIP1=127.0.0.1
+    network_mode: "service:rocketmq-broker"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        for t in instancescale-order-create-topic instancescale-user-register-topic instancescale-user-register-rollback-topic instancescale-user-action-log-topic; do
+          sh mqadmin updateTopic -n rocketmq-namesrv:9876 -c DefaultCluster -t $$t
+        done
+    restart: "no"
+
+  prometheus:
+    profiles: ["observe"]
+    image: prom/prometheus:v2.55.1
+    ports:
+      - "127.0.0.1:9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./docker/observe/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./instancescale-monitor/src/main/resources/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+
+  grafana:
+    profiles: ["observe"]
+    image: grafana/grafana:11.3.0
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    depends_on:
+      - prometheus
+    volumes:
+      - ./docker/observe/grafana/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+      - ./docker/observe/grafana/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
+      - ./docker/observe/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+volumes:
+  instancescale-m2:
+  instancescale-pg:
+  instancescale-redis:
+  instancescale-minio:

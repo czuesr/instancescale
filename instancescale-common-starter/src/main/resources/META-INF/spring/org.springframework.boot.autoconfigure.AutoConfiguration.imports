@@ -1,0 +1,4 @@
+com.instancescale.common.config.RedisConfig
+com.instancescale.common.config.MybatisAutoConfiguration
+com.instancescale.common.config.UtcJdbcAutoConfiguration
+com.instancescale.common.whitelist.WhitelistAutoConfiguration

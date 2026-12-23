@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>io.instancescale</groupId>
+    <artifactId>instancescale-framework</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>instancescale-framework</name>
+    <description>InstanceScale — multi-instance, high-concurrency microservice framework</description>
+
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <!-- 默认反应堆 = 通用技术能力。业务 Feed / AI / 企业扩展见 profile。范围说明 SCOPE.md -->
+    <modules>
+        <!-- Core -->
+        <module>instancescale-parent</module>
+        <module>instancescale-model-core</module>
+        <module>instancescale-model-mybatis</module>
+        <module>instancescale-model</module>
+        <module>instancescale-common-core</module>
+        <module>instancescale-common</module>
+        <module>instancescale-common-starter</module>
+        <module>instancescale-boot-starter</module>
+        <module>instancescale-cache</module>
+        <module>instancescale-crypto</module>
+        <module>instancescale-lock</module>
+        <module>instancescale-parameterValid</module>
+        <module>instancescale-retry</module>
+        <module>instancescale-rate-limiter</module>
+        <module>instancescale-trace</module>
+        <module>instancescale-monitor</module>
+        <!-- Platform -->
+        <module>instancescale-alert</module>
+        <module>instancescale-feign</module>
+        <module>instancescale-file-starter</module>
+        <module>instancescale-rocketmq</module>
+        <module>instancescale-userlog</module>
+        <module>instancescale-job</module>
+        <!-- instancescale-template：示例工程，单独构建 -->
+    </modules>
+
+    <profiles>
+        <profile>
+            <id>extended</id>
+            <modules>
+                <module>instancescale-excel</module>
+                <module>instancescale-datascope</module>
+                <module>instancescale-tenant</module>
+                <module>instancescale-generatecode</module>
+            </modules>
+        </profile>
+        <profile>
+            <id>business</id>
+            <modules>
+                <module>instancescale-feed</module>
+            </modules>
+        </profile>
+        <profile>
+            <id>ai</id>
+            <modules>
+                <module>instancescale-mcp-client</module>
+                <module>instancescale-ai-skill</module>
+                <module>instancescale-ai-a2a-starter</module>
+                <module>instancescale-ai-gateway</module>
+            </modules>
+        </profile>
+        <profile>
+            <!-- 全量：默认 + extended + business + ai -->
+            <id>all</id>
+            <modules>
+                <module>instancescale-excel</module>
+                <module>instancescale-datascope</module>
+                <module>instancescale-tenant</module>
+                <module>instancescale-generatecode</module>
+                <module>instancescale-feed</module>
+                <module>instancescale-mcp-client</module>
+                <module>instancescale-ai-skill</module>
+                <module>instancescale-ai-a2a-starter</module>
+                <module>instancescale-ai-gateway</module>
+            </modules>
+        </profile>
+    </profiles>
+</project>

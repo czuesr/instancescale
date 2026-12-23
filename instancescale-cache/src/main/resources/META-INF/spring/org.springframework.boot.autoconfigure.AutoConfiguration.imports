@@ -1,0 +1,3 @@
+com.instancescale.cache.config.CacheAutoConfiguration
+com.instancescale.cache.config.CacheManagerAutoConfiguration
+com.instancescale.cache.config.NoOpCacheManagerAutoConfiguration

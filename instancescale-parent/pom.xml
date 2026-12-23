@@ -1,0 +1,686 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.1.4</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>io.instancescale</groupId>
+    <artifactId>instancescale-parent</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>instancescale-parent</name>
+    <description>InstanceScale BOM and shared Maven configuration</description>
+
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+
+        <!-- Spring 生态版本 -->
+        <spring-cloud.version>2025.1.6</spring-cloud.version>
+        <spring-cloud-alibaba.version>2025.1.0.0</spring-cloud-alibaba.version>
+        <spring-retry.version>2.0.9</spring-retry.version>
+
+        <!-- 数据库 & ORM -->
+        <mybatis-plus.version>3.5.19</mybatis-plus.version>
+        <postgresql.version>42.7.8</postgresql.version>
+
+        <!-- 工具库 -->
+        <easyexcel.version>3.3.1</easyexcel.version>
+        <hutool.version>5.8.22</hutool.version>
+        <mapstruct.version>1.5.5.Final</mapstruct.version>
+        <commons-collections4.version>4.4</commons-collections4.version>
+        <fastjson2.version>2.0.52</fastjson2.version>
+
+        <!-- Redis / 缓存 -->
+        <redisson.version>4.7.0</redisson.version>
+
+        <!-- 消息队列 -->
+        <rocketmq-spring-boot-starter.version>2.3.6</rocketmq-spring-boot-starter.version>
+        <rocketmq-client.version>5.3.2</rocketmq-client.version>
+
+        <!-- 定时任务 -->
+        <xxl-job.version>2.3.1</xxl-job.version>
+
+        <!-- 可观测性 / 监控 -->
+        <skywalking.version>8.11.0</skywalking.version>
+        <logback-kafka-appender.version>1.0.0</logback-kafka-appender.version>
+
+        <!-- API 文档 -->
+        <knife4j.version>5.0.0</knife4j.version>
+        <!-- swagger-core 3.x 调用 Schema.$dynamicRef()，2.2.31 没有该方法 -->
+        <swagger-annotations.version>2.2.38</swagger-annotations.version>
+
+        <!-- 序列化 / 协议 -->
+        <protobuf.version>3.25.0</protobuf.version>
+
+        <!-- 对象存储 -->
+        <minio.version>9.0.4</minio.version>
+        <okhttp.version>5.5.1</okhttp.version>
+        <okio.version>3.18.1</okio.version>
+
+        <!-- 安全 / 加密 -->
+        <bouncycastle.version>1.80</bouncycastle.version>
+
+        <!-- Nacos -->
+        <nacos-client.version>3.1.1</nacos-client.version>
+
+        <!-- AI：Spring AI 2.0.x 对应 Boot 4.1 -->
+        <spring-ai.version>2.0.4</spring-ai.version>
+        <spring-ai-alibaba.version>2.0.3.0</spring-ai-alibaba.version>
+        <spring-ai-alibaba-extensions.version>2.0.3.0</spring-ai-alibaba-extensions.version>
+
+        <!-- 弹性 & 容错 -->
+        <resilience4j.version>2.4.0</resilience4j.version>
+
+        <!-- Servlet -->
+        <jakarta-servlet-api.version>6.0.0</jakarta-servlet-api.version>
+
+        <!-- 测试 -->
+        <junit.version>4.13.2</junit.version>
+        <lombok.version>1.18.46</lombok.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- ============================================================
+                 BOM 导入区（Bill of Materials）
+                 BOM 通过 import scope 导入，统一管理一组依赖的所有版本号，
+                 子模块引入时无需再指定版本，避免版本冲突。
+                 Maven 对同一 GAV 采用先声明者生效。需要覆盖的 BOM 必须写在被覆盖 BOM 之前。
+                 ============================================================ -->
+
+            <!-- Resilience4j BOM：放在 Cloud BOM 之前，避免 Cloud 把 2.3.0 锁死 -->
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-bom</artifactId>
+                <version>${resilience4j.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Spring Cloud BOM：统一管理 Spring Cloud 核心组件版本
+                 包含 Spring Cloud Gateway、LoadBalancer、Config、OpenFeign 等。
+                 版本 2025.1.6 对应代号 Oakwood，兼容 Spring Boot 4.0.x / 4.1.x。 -->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Spring Cloud Alibaba BOM：统一管理 Nacos、Sentinel、RocketMQ 等
+                 阿里巴巴微服务组件的版本。
+                 2025.1.0.0 是 Maven Central 上 Boot 4 线的 GA。
+                 官方矩阵仍写 Boot 4.0.x；与 4.1.4 的组合以本次回归结果为准。 -->
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>${spring-cloud-alibaba.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Nacos 服务发现：排除默认 nacos-client（使用 3.1.1），
+                 排除 spring-security-crypto 避免与 Spring Boot 冲突。 -->
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+                <exclusions>
+                    <exclusion>
+                        <groupId>com.alibaba.nacos</groupId>
+                        <artifactId>nacos-client</artifactId>
+                    </exclusion>
+                    <exclusion>
+                        <groupId>org.springframework.security</groupId>
+                        <artifactId>spring-security-crypto</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+
+            <!-- Nacos 配置中心：版本由 BOM 统一管理，无需显式指定 -->
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+            </dependency>
+
+            <!-- Nacos 客户端：排除 BOM 中可能携带的旧版本，统一使用 ${nacos-client.version} -->
+            <dependency>
+                <groupId>com.alibaba.nacos</groupId>
+                <artifactId>nacos-client</artifactId>
+                <version>${nacos-client.version}</version>
+            </dependency>
+
+            <!-- Spring Cloud LoadBalancer：客户端负载均衡，
+                 排除 spring-security-rsa 避免加密相关冲突 -->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+                <exclusions>
+                    <exclusion>
+                        <groupId>org.springframework.security</groupId>
+                        <artifactId>spring-security-rsa</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+
+            <!-- ============================================================
+                 中间件 & 工具库
+                 ============================================================ -->
+
+            <!-- EasyExcel：阿里巴巴开源 Excel 处理框架，
+                 用于导入/导出 Excel 文件，支持大数据量流式读写 -->
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>easyexcel</artifactId>
+                <version>${easyexcel.version}</version>
+            </dependency>
+
+            <!-- PostgreSQL JDBC 驱动 -->
+            <dependency>
+                <groupId>org.postgresql</groupId>
+                <artifactId>postgresql</artifactId>
+                <version>${postgresql.version}</version>
+            </dependency>
+
+            <!-- MyBatis-Plus：ORM 框架，增强 MyBatis 的 CRUD 能力，
+                 含自动代码生成、分页插件、逻辑删除等功能。
+                 Boot 4 使用 mybatis-plus-spring-boot4-starter。 -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-extension</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-annotation</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-jsqlparser</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+
+            <!-- Lombok：编译期代码生成工具，简化 POJO 类样板代码 -->
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>${lombok.version}</version>
+            </dependency>
+
+            <!-- Jakarta Servlet API：Servlet 规范接口，
+                 provided scope 表示运行时由容器提供，不打入最终包 -->
+            <dependency>
+                <groupId>jakarta.servlet</groupId>
+                <artifactId>jakarta.servlet-api</artifactId>
+                <version>${jakarta-servlet-api.version}</version>
+                <scope>provided</scope>
+            </dependency>
+
+            <!-- Spring Retry：声明式重试机制，
+                 用于 Feign 调用失败重试、消息消费重试等场景 -->
+            <dependency>
+                <groupId>org.springframework.retry</groupId>
+                <artifactId>spring-retry</artifactId>
+                <version>${spring-retry.version}</version>
+            </dependency>
+
+            <!-- Knife4j：基于 OpenAPI 3 的 API 文档增强工具，
+                 提供 Swagger UI 增强、离线文档导出等功能 -->
+            <dependency>
+                <groupId>com.github.xiaoymin</groupId>
+                <artifactId>knife4j-openapi3-boot4-spring-boot-starter</artifactId>
+                <version>${knife4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.swagger.core.v3</groupId>
+                <artifactId>swagger-annotations-jakarta</artifactId>
+                <version>${swagger-annotations.version}</version>
+            </dependency>
+
+            <!-- Redisson：Redis 的 Java 客户端，提供分布式锁、
+                 分布式集合、分布式队列等高级数据结构支持。
+                 starter 版本由 Boot BOM 管理，此处显式管理核心库版本。 -->
+            <dependency>
+                <groupId>org.redisson</groupId>
+                <artifactId>redisson-spring-boot-starter</artifactId>
+                <version>${redisson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.redisson</groupId>
+                <artifactId>redisson</artifactId>
+                <version>${redisson.version}</version>
+            </dependency>
+
+            <!-- JUnit 4：单元测试框架（legacy），test scope -->
+            <dependency>
+                <groupId>junit</groupId>
+                <artifactId>junit</artifactId>
+                <version>${junit.version}</version>
+                <scope>test</scope>
+            </dependency>
+
+            <!-- Prometheus 指标采集：由 Spring Boot BOM 自动管理版本，
+                 无需在此显式声明。 -->
+
+            <!-- SkyWalking Toolkit：Apache Skywalking 链路追踪组件，
+                 apm-toolkit-trace 提供 @Trace 注解和上下文传播，
+                 apm-toolkit-logback-1.x 将 traceId/spanId 注入日志。 -->
+            <dependency>
+                <groupId>org.apache.skywalking</groupId>
+                <artifactId>apm-toolkit-trace</artifactId>
+                <version>${skywalking.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.skywalking</groupId>
+                <artifactId>apm-toolkit-logback-1.x</artifactId>
+                <version>${skywalking.version}</version>
+            </dependency>
+
+            <!-- Fastjson2：阿里巴巴高性能 JSON 库，
+                 extension-spring6 提供 Spring 6 / Spring Boot 适配 -->
+            <dependency>
+                <groupId>com.alibaba.fastjson2</groupId>
+                <artifactId>fastjson2</artifactId>
+                <version>${fastjson2.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.fastjson2</groupId>
+                <artifactId>fastjson2-extension-spring6</artifactId>
+                <version>${fastjson2.version}</version>
+            </dependency>
+
+            <!-- Apache Commons Collections 4：集合工具类增强 -->
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-collections4</artifactId>
+                <version>${commons-collections4.version}</version>
+            </dependency>
+
+            <!-- MapStruct：编译期 Bean 映射框架，
+                 通过注解处理器生成类型安全的映射代码，性能优于反射方案 -->
+            <dependency>
+                <groupId>org.mapstruct</groupId>
+                <artifactId>mapstruct</artifactId>
+                <version>${mapstruct.version}</version>
+            </dependency>
+
+            <!-- XXL-JOB：分布式任务调度平台客户端，
+                 2.3.1 版本支持 JDK 17+ -->
+            <dependency>
+                <groupId>com.xuxueli</groupId>
+                <artifactId>xxl-job-core</artifactId>
+                <version>${xxl-job.version}</version>
+            </dependency>
+
+            <!-- ============================================================
+                 消息队列（RocketMQ）
+                 rocketmq-spring-boot-starter 2.3.4 基于 Spring Boot 2.x 构建，
+                 rocketmq-client 5.3.2 为最新客户端，两者版本独立管理。
+                 ============================================================ -->
+            <dependency>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-spring-boot-starter</artifactId>
+                <version>${rocketmq-spring-boot-starter.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-client</artifactId>
+                <version>${rocketmq-client.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-acl</artifactId>
+                <version>${rocketmq-client.version}</version>
+            </dependency>
+
+            <!-- ============================================================
+                 弹性 & 容错（Resilience4j）
+                 BOM 已在 Cloud BOM 之前导入。这里再钉死常用构件，
+                 并显式管理 boot3 starter，避免被 circuitbreaker 传递进来后版本漂移。
+                 ============================================================ -->
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-spring-boot4</artifactId>
+                <version>${resilience4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-core</artifactId>
+                <version>${resilience4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-retry</artifactId>
+                <version>${resilience4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-circuitbreaker</artifactId>
+                <version>${resilience4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-timelimiter</artifactId>
+                <version>${resilience4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-micrometer</artifactId>
+                <version>${resilience4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-spring6</artifactId>
+                <version>${resilience4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-framework-common</artifactId>
+                <version>${resilience4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-annotations</artifactId>
+                <version>${resilience4j.version}</version>
+            </dependency>
+
+            <!-- ============================================================
+                 Spring AI 生态
+                 Spring AI BOM 管理 spring-ai-core、spring-ai-model-openai 等
+                 核心模块版本；Alibaba BOM 提供通义千问等国内模型集成。
+                 ============================================================ -->
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- OpenAI 模型 starter：Spring AI BOM 未包含此 artifact，
+                 需显式指定版本与 BOM 保持一致 -->
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-starter-model-openai</artifactId>
+                <version>${spring-ai.version}</version>
+            </dependency>
+
+            <!-- Spring AI MCP：Model Context Protocol 客户端/服务端支持 -->
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-mcp</artifactId>
+                <version>${spring-ai.version}</version>
+            </dependency>
+
+            <!-- Spring AI Alibaba BOM：统一管理 spring-ai-alibaba 各模块版本，
+                 包含通义千问、DashScope 集成等 -->
+            <dependency>
+                <groupId>com.alibaba.cloud.ai</groupId>
+                <artifactId>spring-ai-alibaba-bom</artifactId>
+                <version>${spring-ai-alibaba.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Spring AI Alibaba Extensions BOM：扩展组件版本管理，
+                 包含额外的模型适配器和工具链 -->
+            <dependency>
+                <groupId>com.alibaba.cloud.ai</groupId>
+                <artifactId>spring-ai-alibaba-extensions-bom</artifactId>
+                <version>${spring-ai-alibaba-extensions.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Logback Kafka Appender：将日志发送到 Kafka，
+                 仅在 sit/test/uat 环境的 logback-spring.xml 中加载，
+                 dev 和 prod 环境仅使用文件 Appender，不加载此类 -->
+            <dependency>
+                <groupId>ch.davidepedone</groupId>
+                <artifactId>logback-kafka-appender</artifactId>
+                <version>${logback-kafka-appender.version}</version>
+            </dependency>
+
+            <!-- ============================================================
+                 序列化 & 二进制协议（Protocol Buffers）
+                 用于 RPC 通信、消息序列化等高性能场景，
+                 三个模块版本保持一致。
+                 ============================================================ -->
+            <dependency>
+                <groupId>com.google.protobuf</groupId>
+                <artifactId>protobuf-java</artifactId>
+                <version>${protobuf.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.protobuf</groupId>
+                <artifactId>protobuf-java-util</artifactId>
+                <version>${protobuf.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.protobuf</groupId>
+                <artifactId>protobuf-javalite</artifactId>
+                <version>${protobuf.version}</version>
+            </dependency>
+
+            <!-- Hutool：Java 工具类库，涵盖 HTTP、加密、日期、
+                 文件操作、正则等常用功能，简化日常开发 -->
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-all</artifactId>
+                <version>${hutool.version}</version>
+            </dependency>
+
+            <!-- Bouncy Castle：密码学库，提供加密算法、
+                 数字签名、证书处理等能力 -->
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcprov-jdk18on</artifactId>
+                <version>${bouncycastle.version}</version>
+            </dependency>
+
+            <!-- MinIO：对象存储客户端，
+                 兼容 S3 协议，用于文件上传/下载、图片存储等 -->
+            <dependency>
+                <groupId>io.minio</groupId>
+                <artifactId>minio</artifactId>
+                <version>${minio.version}</version>
+            </dependency>
+            <!-- OkHttp 5 的 Maven 空壳 artifact 不含 class，运行时需要 okhttp-jvm。 -->
+            <dependency>
+                <groupId>com.squareup.okhttp3</groupId>
+                <artifactId>okhttp-jvm</artifactId>
+                <version>${okhttp.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.squareup.okio</groupId>
+                <artifactId>okio-jvm</artifactId>
+                <version>${okio.version}</version>
+            </dependency>
+
+            <!-- ============================================================
+                 instancescale 内部模块
+                 所有内部模块统一使用 ${project.version} 跟随父 POM 版本发布，
+                 确保模块间版本一致性。模块按职责分为：
+                 - 模型层：instancescale-model-*（数据模型定义、MyBatis 映射）
+                 - 通用层：instancescale-common-*（公共工具、启动器）
+                 - 业务能力：cache、feign、lock、rocketmq 等
+                 - AI 能力：mcp-client、ai-a2a-starter、ai-skill、ai-gateway
+                 ============================================================ -->
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-model-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-model-mybatis</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-model</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-common-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-common-starter</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-boot-starter</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-cache</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-feign</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-lock</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-rocketmq</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-userlog</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-generatecode</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-file-starter</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-parameterValid</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-mcp-client</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-ai-a2a-starter</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-ai-skill</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-ai-gateway</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-crypto</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-excel</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-tenant</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-datascope</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-retry</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-job</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-alert</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-monitor</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-rate-limiter</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-feed</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.instancescale</groupId>
+                <artifactId>instancescale-trace</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+
+</project>

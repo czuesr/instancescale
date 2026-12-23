@@ -1,0 +1,408 @@
+# Prometheus 告警规则：按 application 标签区分服务，适用于任意 InstanceScale 应用
+# 指标来源: /actuator/prometheus (instancescale-monitor + Actuator + instancescale-feign)
+# 通知: Prometheus -> Alertmanager -> POST /instancescale/alert/prometheus -> 邮件
+groups:
+  # -------------------------------------------------------------------------
+  # 可用性
+  # -------------------------------------------------------------------------
+  - name: instancescale-availability
+    rules:
+      - alert: ApplicationTargetDown
+        expr: up{job!="prometheus"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "应用 Prometheus 抓取失败"
+          description: "Prometheus 无法抓取 {{ $labels.instance }}，应用可能已宕机或 /actuator/prometheus 不可达"
+
+      - alert: ProcessNotReady
+        expr: process_uptime_seconds < 60
+        for: 0m
+        labels:
+          severity: info
+        annotations:
+          summary: "应用刚启动（观察期）"
+          description: "进程运行不足 60 秒，部分指标可能尚未稳定"
+
+  # -------------------------------------------------------------------------
+  # JVM 内存
+  # -------------------------------------------------------------------------
+  - name: instancescale-jvm-memory
+    rules:
+      - alert: HighHeapMemoryUsage
+        expr: |
+          sum(jvm_memory_used_bytes{area="heap"})
+          /
+          sum(jvm_memory_max_bytes{area="heap"} > 0) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "堆内存使用率过高"
+          description: "堆内存使用率超过 85% 持续 5 分钟，当前约 {{ $value | humanizePercentage }}"
+
+      - alert: CriticalHeapMemoryUsage
+        expr: |
+          sum(jvm_memory_used_bytes{area="heap"})
+          /
+          sum(jvm_memory_max_bytes{area="heap"} > 0) > 0.95
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "堆内存即将耗尽"
+          description: "堆内存使用率超过 95%，存在 OOM 风险"
+
+      - alert: HighNonHeapMemoryUsage
+        expr: |
+          sum(jvm_memory_used_bytes{area="nonheap"})
+          /
+          sum(jvm_memory_max_bytes{area="nonheap"} > 0) > 0.90
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "非堆内存使用率过高"
+          description: "Metaspace/CodeCache 等非堆区使用率超过 90%"
+
+  # -------------------------------------------------------------------------
+  # JVM GC
+  # -------------------------------------------------------------------------
+  - name: instancescale-jvm-gc
+    rules:
+      - alert: HighJvmGcOverhead
+        expr: jvm_gc_overhead_percent > 0.10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "GC CPU 开销过高"
+          description: "GC 占 CPU 时间超过 10% (jvm_gc_overhead_percent={{ $value }})"
+
+      - alert: CriticalJvmGcOverhead
+        expr: jvm_gc_overhead_percent > 0.25
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "GC CPU 开销严重"
+          description: "GC 占 CPU 时间超过 25%，应用可能严重卡顿"
+
+      - alert: FrequentGcPauses
+        expr: sum(rate(jvm_gc_pause_seconds_count[5m])) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "GC 停顿过于频繁"
+          description: "过去 5 分钟 GC 停顿频率超过 0.5 次/秒"
+
+      - alert: LongGcPauseTime
+        expr: sum(rate(jvm_gc_pause_seconds_sum[5m])) > 0.3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "GC 停顿总耗时过高"
+          description: "GC 停顿累计耗时速率过高，应用吞吐量下降"
+
+  # -------------------------------------------------------------------------
+  # JVM 线程
+  # -------------------------------------------------------------------------
+  - name: instancescale-jvm-threads
+    rules:
+      - alert: HighJvmLiveThreads
+        expr: jvm_threads_live_threads > 500
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "JVM 存活线程数过高"
+          description: "存活线程数 {{ $value }} 超过 500"
+
+      - alert: HighJvmBlockedThreads
+        expr: jvm_threads_states_threads{state="blocked"} > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "BLOCKED 状态线程过多"
+          description: "可能存在锁竞争或死锁风险，blocked={{ $value }}"
+
+  # -------------------------------------------------------------------------
+  # CPU
+  # -------------------------------------------------------------------------
+  - name: instancescale-cpu
+    rules:
+      - alert: HighProcessCpuUsage
+        expr: process_cpu_usage > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "进程 CPU 使用率过高"
+          description: "Java 进程 CPU > 80% 持续 5 分钟"
+
+      - alert: CriticalProcessCpuUsage
+        expr: process_cpu_usage > 0.95
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "进程 CPU 使用率严重"
+          description: "Java 进程 CPU > 95% 持续 3 分钟"
+
+      - alert: HighSystemCpuUsage
+        expr: system_cpu_usage > 0.9
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "宿主机 CPU 使用率过高"
+          description: "整机 CPU > 90% 持续 10 分钟"
+
+  # -------------------------------------------------------------------------
+  # HikariCP 连接池
+  # -------------------------------------------------------------------------
+  - name: instancescale-hikari
+    rules:
+      - alert: HikariConnectionPoolPending
+        expr: hikaricp_connections_pending > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "连接池出现等待线程"
+          description: "有线程在等待数据库连接，pending={{ $value }}"
+
+      - alert: HikariConnectionPoolTimeout
+        expr: increase(hikaricp_connections_timeout_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "连接池获取连接超时"
+          description: "最近 5 分钟发生连接获取超时"
+
+      - alert: HikariConnectionPoolNearExhausted
+        expr: |
+          hikaricp_connections_active
+          /
+          hikaricp_connections_max > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "连接池接近打满"
+          description: "活跃连接数超过池上限 90%，active/max 比例过高"
+
+      - alert: HikariSlowConnectionAcquire
+        expr: |
+          (
+            rate(hikaricp_connections_acquire_seconds_sum[5m])
+            /
+            rate(hikaricp_connections_acquire_seconds_count[5m])
+          ) > 1
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "获取数据库连接变慢"
+          description: "平均获取连接耗时超过 1 秒，连接池可能压力过大"
+
+      - alert: HikariLongConnectionUsage
+        expr: |
+          (
+            rate(hikaricp_connections_usage_seconds_sum[5m])
+            /
+            rate(hikaricp_connections_usage_seconds_count[5m])
+          ) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "数据库连接占用时间过长"
+          description: "平均连接占用超过 5 秒，可能存在慢 SQL 或连接未释放"
+
+  # -------------------------------------------------------------------------
+  # HTTP
+  # -------------------------------------------------------------------------
+  - name: instancescale-http
+    rules:
+      - alert: HttpServer5xxRate
+        expr: |
+          sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+          /
+          sum(rate(http_server_requests_seconds_count{uri!~"/actuator.*"}[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "HTTP 5xx 错误率过高"
+          description: "业务接口 5xx 占比超过 5%"
+
+      - alert: HttpServer4xxRate
+        expr: |
+          sum(rate(http_server_requests_seconds_count{status=~"4.."}[5m]))
+          /
+          sum(rate(http_server_requests_seconds_count{uri!~"/actuator.*"}[5m])) > 0.2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "HTTP 4xx 错误率偏高"
+          description: "业务接口 4xx 占比超过 20%，可能存在鉴权或参数问题"
+
+      - alert: HttpServerHighLatency
+        expr: |
+          (
+            sum(rate(http_server_requests_seconds_sum{uri!~"/actuator.*"}[5m]))
+            /
+            sum(rate(http_server_requests_seconds_count{uri!~"/actuator.*"}[5m]))
+          ) > 3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "HTTP 平均响应时间过长"
+          description: "业务接口平均响应时间超过 3 秒"
+
+      - alert: HttpServerP99HighLatency
+        expr: |
+          histogram_quantile(0.99,
+            sum by (le) (rate(http_server_requests_seconds_bucket{uri!~"/actuator.*"}[5m]))
+          ) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "HTTP P99 响应时间过长"
+          description: "P99 响应时间超过 5 秒（需启用 histogram）"
+
+  # -------------------------------------------------------------------------
+  # Tomcat 线程池
+  # -------------------------------------------------------------------------
+  - name: instancescale-tomcat
+    rules:
+      - alert: TomcatThreadsNearExhausted
+        expr: |
+          tomcat_threads_busy_threads
+          /
+          tomcat_threads_config_max_threads > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tomcat 工作线程接近打满"
+          description: "繁忙线程超过最大线程数 90%，可能出现请求排队"
+
+  # -------------------------------------------------------------------------
+  # 业务线程池（executor_*）
+  # -------------------------------------------------------------------------
+  - name: instancescale-threadpool
+    rules:
+      - alert: ExecutorQueueFull
+        expr: |
+          executor_queue_remaining_tasks == 0
+          and executor_active_threads
+          / executor_pool_max_threads > 0.8
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "线程池队列已满"
+          description: "线程池 {{ $labels.name }} 队列剩余为 0 且活跃线程 > 80%"
+
+      - alert: ExecutorPoolNearExhausted
+        expr: |
+          executor_active_threads
+          /
+          executor_pool_max_threads > 0.95
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "线程池接近满载"
+          description: "线程池 {{ $labels.name }} 活跃线程超过上限 95%"
+
+  # -------------------------------------------------------------------------
+  # Feign（instancescale-feign，默认 metricsPrefix=feign.client）
+  # -------------------------------------------------------------------------
+  - name: instancescale-feign
+    rules:
+      - alert: FeignHighFailureRate
+        expr: |
+          sum(rate(feign_client_failure_total[5m]))
+          /
+          sum(rate(feign_client_requests_total[5m])) > 0.1
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Feign 调用失败率过高"
+          description: "下游服务调用失败率超过 10%"
+
+      - alert: FeignFallbackTriggered
+        expr: increase(feign_client_fallback_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Feign 触发降级"
+          description: "最近 5 分钟发生 Feign 熔断/降级，service={{ $labels.service }}"
+
+      - alert: FeignSlowCalls
+        expr: increase(feign_client_slow_calls_total[5m]) > 5
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Feign 慢调用过多"
+          description: "最近 5 分钟慢调用超过 5 次，service={{ $labels.service }}"
+
+      - alert: FeignHighRetryRate
+        expr: increase(feign_client_retry_total[5m]) > 20
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Feign 重试次数过多"
+          description: "最近 5 分钟重试超过 20 次，下游可能不稳定"
+
+  # -------------------------------------------------------------------------
+  # 扩展指标（instancescale-monitor）
+  # -------------------------------------------------------------------------
+  - name: instancescale-extension
+    rules:
+      - alert: XxlJobExecutionFailure
+        expr: increase(instancescale_xxljob_executions_total{status="failure"}[15m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "XXL-Job 任务执行失败"
+          description: "定时任务 {{ $labels.job }} 在最近 15 分钟执行失败"
+
+      - alert: RedissonUnavailable
+        expr: instancescale_redisson_available == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Redisson 客户端不可用"
+          description: "Redisson 已关闭或不可用（未使用 Redisson 时可忽略）"
+
+      - alert: LettuceCommandSlow
+        expr: |
+          (
+            rate(lettuce_command_completion_seconds_sum[5m])
+            /
+            rate(lettuce_command_completion_seconds_count[5m])
+          ) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis 命令响应变慢"
+          description: "Lettuce 命令平均耗时超过 500ms"

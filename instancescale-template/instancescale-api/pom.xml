@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.instancescale</groupId>
+        <artifactId>instancescale-template</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>instancescale-api</artifactId>
+    <packaging>jar</packaging>
+
+    <name>instancescale-api</name>
+    <description>API 契约层 - 接口定义、DTO、错误码</description>
+
+    <dependencies>
+        <!-- Spring Boot Web -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+
+        <!-- InstanceScale 通用模块（异常处理、工具类等） -->
+        <dependency>
+            <groupId>io.instancescale</groupId>
+            <artifactId>instancescale-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.instancescale</groupId>
+            <artifactId>instancescale-model</artifactId>
+        </dependency>
+
+        <!-- InstanceScale 分布式锁 -->
+        <dependency>
+            <groupId>io.instancescale</groupId>
+            <artifactId>instancescale-lock</artifactId>
+        </dependency>
+
+        <!-- Spring Cloud OpenFeign -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-openfeign-core</artifactId>
+        </dependency>
+
+        <!-- InstanceScale Feign 增强 -->
+        <dependency>
+            <groupId>io.instancescale</groupId>
+            <artifactId>instancescale-feign</artifactId>
+        </dependency>
+
+        <!-- InstanceScale RocketMQ -->
+        <dependency>
+            <groupId>io.instancescale</groupId>
+            <artifactId>instancescale-rocketmq</artifactId>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Jackson Annotations -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-annotations</artifactId>
+        </dependency>
+
+        <!-- Jakarta Validation -->
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+        </dependency>
+
+        <!-- Swagger / OpenAPI Annotations -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+        </dependency>
+    </dependencies>
+</project>

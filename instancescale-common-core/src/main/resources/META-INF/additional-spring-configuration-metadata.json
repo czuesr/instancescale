@@ -1,0 +1,16 @@
+{
+  "properties": [
+    {
+      "name": "instancescale.security.gateway-token",
+      "type": "java.lang.String",
+      "description": "Shared gateway token. Required when the prod profile is active. Blank disables the check for local development.",
+      "defaultValue": ""
+    },
+    {
+      "name": "instancescale.common.context.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether to register user and admin context interceptors.",
+      "defaultValue": true
+    }
+  ]
+}

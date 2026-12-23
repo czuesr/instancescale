@@ -1,0 +1,6 @@
+com.instancescale.rocketmq.config.RocketMQPropertiesAutoConfiguration
+com.instancescale.rocketmq.config.RocketMQProducerPrepareAutoConfiguration
+com.instancescale.rocketmq.config.RocketMQAutoConfiguration
+com.instancescale.rocketmq.config.RocketMqRedisIdempotentAutoConfiguration
+com.instancescale.rocketmq.template.localmessage.config.LocalMessageAutoConfiguration
+com.instancescale.rocketmq.config.RocketMqHealthAutoConfiguration

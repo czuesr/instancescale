@@ -1,0 +1,8 @@
+# instancescale-file-starter 默认配置（生产环境请通过环境变量或配置中心覆盖）
+instancescale:
+  file:
+    local:
+      base-dir: ./data/media
+    policy:
+      allowed-content-types: [image/jpeg, image/png, image/webp, video/mp4, video/webm, text/plain]
+      max-bytes: 52428800
