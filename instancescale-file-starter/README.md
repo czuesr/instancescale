@@ -26,7 +26,7 @@ instancescale:
 docker compose --profile deps up -d
 ```
 
-会启动 MinIO `9000` / 控制台 `9001`，并创建桶 `instancescale`。桶默认私有，匿名下载关闭。
+会启动 MinIO 兼容对象存储 `9000` / 控制台 `9001`，并创建桶 `instancescale`。镜像是 `pgsty/silo`。桶默认私有，匿名下载关闭。
 
 ## 用法
 
