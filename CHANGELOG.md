@@ -48,6 +48,7 @@
 ### Fixed
 
 - Compose 的对象存储镜像改为可匿名拉取的 `pgsty/silo`，并固定版本摘要。Docker Hub 上的 `minio/minio` 已无法拉取，CI 冒烟会在启动依赖时失败。
+- CI 的 Windows 任务不再启动 Compose 依赖。GitHub `windows-latest` 的 Docker 引擎只跑 Windows 容器，Linux 依赖镜像会报 `no matching manifest`。运行时冒烟留在 Ubuntu；Windows 继续构建并测试框架和模板。
 - `BasePo` 创建字段更新时不再回写，避免 `updateById` 把 `create_time` 偏移 8 小时。
 - PostgreSQL JDBC URL 的 `TimeZone=UTC` 在当前驱动下不生效，改为连接初始化 `SET TIME ZONE 'UTC'`，库存更新时间与订单 UTC 对齐。
 - 监控后处理器尊重显式 `management.endpoints.web.exposure.include`，生产 `health,info` 不再被强制加上 prometheus。
