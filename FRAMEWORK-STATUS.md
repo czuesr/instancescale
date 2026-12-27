@@ -29,13 +29,14 @@
 - 模板默认配置可直接 `java -jar` 启动；生产检查见 [GETTING-STARTED.md](GETTING-STARTED.md)。
 - 本机已验收 Nacos 3.1.1 三节点集群：双模板实例注册、配置下发、跨实例令牌，以及停掉一个节点后仍可发现。默认启动不连接 Nacos。
 - `prod` profile 会拒绝本地默认数据库、Redis、MinIO 口令和演示字段密钥，并关闭演示账号登录。这些默认值只适合本机。
-- Resilience4j 由 parent 钉在 2.4.0。
+- Resilience4j 由 parent 钉在 2.4.0。Feign 使用 `resilience4j-spring-boot4`，不再引入会带入 `resilience4j-spring-boot3` 的 Cloud circuitbreaker starter。消费方若自行导入 Spring Cloud BOM，需要先导入 Resilience4j 2.4.0 BOM。
+- 验证基线是 Boot 4.1.4 + Cloud 2025.1.6 + SCA 2025.1.0.0。SCA 官方兼容表仍写 Boot 4.0.x，4.1.4 以本仓库回归为准。
 
 ## 仍遗留的问题
 
 | 优先级 | 问题 | 说明 |
 |--------|------|------|
-| P1 | Maven Central | 坐标仍是 `1.0-SNAPSHOT`，需要先本地 `mvn install` |
+| P1 | Maven Central | 发布插件和 POM 元数据已准备。仍需验证 `io.instancescale` 命名空间，并把版本改成非 SNAPSHOT 后再上传。在此之前继续本地 `mvn install` |
 | P2 | 网关集群 | 模板多实例令牌走 Redis；独立网关的集群路由仍需消费方环境验证 |
 | P3 | 模板履约 | 支付走可扩展通道，默认 `mock`；发货仍是状态流转，没有接物流 |
 

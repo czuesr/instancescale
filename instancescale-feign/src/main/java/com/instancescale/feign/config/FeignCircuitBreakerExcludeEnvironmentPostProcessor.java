@@ -14,9 +14,10 @@ import java.util.Set;
 /**
  * 排除 Spring Cloud 的 Resilience4j 自动配置。
  * <p>
- * {@code Resilience4JAutoConfiguration} 的 {@code @AutoConfigureAfter} 仍引用 Boot 3 类型，
- * 在 Boot 4 启动时会打出 {@code TypeNotPresentException}。熔断由 instancescale-feign 自己的
- * Resilience4j Registry 处理，因此默认排除该类。用户已显式排除时做合并，不覆盖。
+ * instancescale-feign 自己用 Resilience4j 2.4 的 Registry 做熔断，不再引入
+ * Spring Cloud 2025.1 的 circuitbreaker starter。若消费方另外引入了该 starter，
+ * {@code Resilience4JAutoConfiguration} 仍可能引用 Boot 3 类型，因此继续排除。
+ * 用户已显式排除时做合并，不覆盖。
  * </p>
  */
 public class FeignCircuitBreakerExcludeEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {

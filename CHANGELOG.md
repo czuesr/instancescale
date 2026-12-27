@@ -18,8 +18,12 @@
 
 ### Changed
 
+- Feign 不再引入 Spring Cloud circuitbreaker starter，熔断只走 Resilience4j 2.4 的 Boot 4 模块。
+- 模板在 Spring Cloud BOM 之前导入 Resilience4j 2.4.0 BOM，避免消费方工程把 Resilience4j 锁回 2.3.0。
+- 兼容说明改为以本仓库验证过的 Boot 4.1.4 组合为准，并写明 SCA 官方表仍列 Boot 4.0.x。
+- Parent 补齐 Maven Central 所需的 URL、开发者、SCM，以及 `-Pcentral` 发布配置。正式上传仍要先验证命名空间。门面模块补了公开类型，便于生成 sources 和 javadoc。
 - 分布式锁切面在存在 `RedissonClient` 时默认启用；前缀改为 `instancescale.lock.*`，并兼容旧键。
-- Resilience4j 统一到 2.4.0；Feign 排除 `resilience4j-spring-boot3`。
+- Resilience4j 统一到 2.4.0。
 - 构建基线升级到 Spring Boot 4.1.4、Spring Cloud 2025.1.6、Spring Cloud Alibaba 2025.1.0.0。配套 MyBatis-Plus 3.5.19、Redisson 4.7.0、Knife4j 5.0.0、Spring AI 2.0.4。
 - 默认反应堆只构建通用技术模块。Feed 使用 `-Pbusiness`，AI 使用 `-Pai`。
 - 限流默认 `mode=redis` + 滑动窗口。

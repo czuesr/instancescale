@@ -6,11 +6,11 @@
 
 同一服务按多实例部署，热路径覆盖限流、本地消息、锁与缓存。容量以消费方压测文档为准。
 
-[Getting Started](GETTING-STARTED.md) · [SCOPE](SCOPE.md) · [CAPABILITY](CAPABILITY.md) · [HOTPATH](HOTPATH.md) · [ARCHITECTURE](ARCHITECTURE.md) · [MONITORING](MONITORING.md) · [UPGRADE](UPGRADE.md) · [CONTRIBUTING](CONTRIBUTING.md) · [SECURITY](SECURITY.md) · [CHANGELOG](CHANGELOG.md)
+[Getting Started](GETTING-STARTED.md) · [SCOPE](SCOPE.md) · [CAPABILITY](CAPABILITY.md) · [HOTPATH](HOTPATH.md) · [ARCHITECTURE](ARCHITECTURE.md) · [MONITORING](MONITORING.md) · [UPGRADE](UPGRADE.md) · [RELEASING](RELEASING.md) · [CONTRIBUTING](CONTRIBUTING.md) · [SECURITY](SECURITY.md) · [CHANGELOG](CHANGELOG.md)
 
 ## 当前状态
 
-当前构建基线是 Spring Boot 4.1.4、Spring Cloud 2025.1.6、JDK 17。框架已经能作为 starter 套件接入：默认模块隔离、监控开箱、限流/锁/任务的多实例默认路径都在。它还不是已经发布到 Maven Central、带完整集群回归和长期兼容承诺的平台。使用前请读 [GETTING-STARTED.md](GETTING-STARTED.md) 的生产前检查。
+当前构建基线是 Spring Boot 4.1.4、Spring Cloud 2025.1.6、Spring Cloud Alibaba 2025.1.0.0、JDK 17。兼容说明见 [UPGRADE.md](UPGRADE.md)。框架已经能作为 starter 套件接入：默认模块隔离、监控开箱、限流/锁/任务的多实例默认路径都在。它还不是已经发布到 Maven Central、带完整集群回归和长期兼容承诺的平台。使用前请读 [GETTING-STARTED.md](GETTING-STARTED.md) 的生产前检查。
 
 ## 模块
 

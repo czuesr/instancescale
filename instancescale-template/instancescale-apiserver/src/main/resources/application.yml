@@ -36,10 +36,6 @@ spring:
           enabled: false
       discovery:
         enabled: false
-  autoconfigure:
-    exclude:
-      # Feign 熔断走 instancescale-feign；Cloud Resilience4j 自动配置仍引用 Boot3 类型
-      - org.springframework.cloud.circuitbreaker.resilience4j.Resilience4JAutoConfiguration
   datasource:
     url: jdbc:postgresql://localhost:5432/instancescale_user
     username: ${DB_USERNAME:postgres}
