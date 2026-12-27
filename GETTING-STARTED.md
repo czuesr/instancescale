@@ -202,7 +202,7 @@ docker compose --profile observe up -d
 
 ## 7. 生产前检查
 
-- 设置 `INSTANCESCALE_SECURITY_GATEWAY_TOKEN`
+- 打开 `instancescale.security.bind-user-no-header` 时，必须设置 `INSTANCESCALE_SECURITY_GATEWAY_TOKEN`
 - 设置 `DB_PASSWORD`、`REDIS_PASSWORD`、`MINIO_ENDPOINT`、`MINIO_ACCESS_KEY`、`MINIO_SECRET_KEY`
 - 设置 `TEMPLATE_FIELD_KEY`：用 `openssl rand -base64 32` 生成 32 字节 Base64 密钥。本地默认演示密钥只适合本机开发，`prod` profile 会拒绝该默认值，也会拒绝数据库、Redis、MinIO 的本地默认口令
 - 生产环境关闭演示账号登录。`prod` profile 会拒绝 `13800000001` 登录

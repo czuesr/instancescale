@@ -18,7 +18,7 @@ import java.util.concurrent.Callable;
  *
  * <p>读写策略：</p>
  * <ul>
- *   <li><b>读取（lookup/get）</b>：先 L1 Caffeine；未命中再读 Redis 并回填 L1；Redis 异常降级 L1</li>
+ *   <li><b>读取（lookup/get）</b>：Redis 健康时先读 Redis 并回填 L1；Redis miss 时丢掉过期 L1；Redis 异常才降级 L1</li>
  *   <li><b>写入（put/putIfAbsent）</b>：同时写入 Caffeine 和 Redis（Redis 失败仅降级不阻塞）</li>
  *   <li><b>删除（evict）</b>：同时删除 Caffeine 和 Redis，Redis 失败时通过 MQ 广播通知</li>
  *   <li><b>清空（clear）</b>：同时清空 Caffeine 和 Redis，Redis 失败时通过 MQ 广播通知</li>
@@ -113,9 +113,9 @@ public class FallbackCache extends AbstractValueAdaptingCache {
      *
      * <p>读取策略：</p>
      * <ol>
-     *   <li>先读 Caffeine L1</li>
-     *   <li>L1 未命中且 Redis 可用：读 Redis，命中后回填 L1</li>
+     *   <li>Redis 健康：读 Redis。命中回填 L1；未命中丢掉可能过期的 L1</li>
      *   <li>Redis 异常则 markUnhealthy 并再读 L1</li>
+     *   <li>Redis 不可用：只读 Caffeine L1</li>
      * </ol>
      *
      * @param key 缓存 key
@@ -123,19 +123,18 @@ public class FallbackCache extends AbstractValueAdaptingCache {
      */
     @Override
     protected Object lookup(Object key) {
-        Object local = caffeineCache.getIfPresent(key);
-        if (local != null) {
-            return local;
-        }
         if (canUseRedis()) {
             try {
                 ValueWrapper valueWrapper = redisCache.get(key);
                 if (valueWrapper == null) {
+                    caffeineCache.invalidate(key);
                     return null;
                 }
                 Object value = valueWrapper.get();
                 if (value != null) {
                     caffeineCache.put(key, value);
+                } else {
+                    caffeineCache.invalidate(key);
                 }
                 return value;
             } catch (Exception e) {
@@ -144,7 +143,7 @@ public class FallbackCache extends AbstractValueAdaptingCache {
                 return caffeineCache.getIfPresent(key);
             }
         }
-        return null;
+        return caffeineCache.getIfPresent(key);
     }
 
     /**
@@ -159,15 +158,13 @@ public class FallbackCache extends AbstractValueAdaptingCache {
     @Override
     @SuppressWarnings("unchecked")
     public <T> T get(Object key, Callable<T> valueLoader) {
-        Object local = caffeineCache.getIfPresent(key);
-        if (local != null) {
-            return (T) local;
-        }
         if (canUseRedis()) {
             try {
                 T value = redisCache.get(key, valueLoader);
                 if (value != null) {
                     caffeineCache.put(key, value);
+                } else {
+                    caffeineCache.invalidate(key);
                 }
                 return value;
             } catch (Exception e) {
@@ -243,12 +240,6 @@ public class FallbackCache extends AbstractValueAdaptingCache {
     @Override
     @Nullable
     public ValueWrapper putIfAbsent(Object key, @Nullable Object value) {
-        // 先检查 Caffeine 中是否已存在
-        Object existing = caffeineCache.getIfPresent(key);
-        if (existing != null) {
-            // Caffeine 中已存在，直接返回旧值包装
-            return () -> existing;
-        }
         if (canUseRedis()) {
             try {
                 // 先问 Redis：L1 未命中不代表共享层没有值
@@ -268,6 +259,10 @@ public class FallbackCache extends AbstractValueAdaptingCache {
             }
         }
         // Redis 不可用时仅在 L1 上做 putIfAbsent
+        Object existing = caffeineCache.getIfPresent(key);
+        if (existing != null) {
+            return () -> existing;
+        }
         caffeineCache.put(key, toStoreValue(value));
         return null;
     }

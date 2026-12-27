@@ -28,4 +28,9 @@ class LocalMessageRepositoryDefaultsTest {
                 "m1", "topic",
                 LocalMessageStatusEnum.SENDING, LocalMessageStatusEnum.FAILED, "err")).isFalse();
     }
+
+    @Test
+    void rescheduleSendingDefaultsToFalse() {
+        assertThat(repository.rescheduleSending(null)).isFalse();
+    }
 }

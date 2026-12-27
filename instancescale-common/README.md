@@ -10,7 +10,7 @@
 - **请求体上限** — 非 multipart 请求默认限制 1MB，超限返回 413
 - **安全响应头** — 默认写入 CSP、`X-Frame-Options`、`nosniff`
 
-模板默认不信任明文 `userNo` 请求头。网关模式需要同时配置 `instancescale.security.gateway-token`。
+模板默认不信任明文 `userNo` 请求头。只有打开 `instancescale.security.bind-user-no-header` 后才会读取该头，并且必须配置 `instancescale.security.gateway-token`。只配置网关令牌不会重新打开明文身份头。
 
 ## 使用
 

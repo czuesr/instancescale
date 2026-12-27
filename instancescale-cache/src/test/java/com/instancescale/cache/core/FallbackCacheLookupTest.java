@@ -14,12 +14,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Redis 命中后回填 Caffeine L1，二次 lookup 不再打 Redis。
+ * Redis 健康时读取以共享层为准，L1 只在 Redis 不可用时兜底。
  */
 class FallbackCacheLookupTest {
 
     @Test
-    void redisHitFillsL1() {
+    void redisHitFillsL1AndStillConsultsRedis() {
         RedisCache redis = mock(RedisCache.class);
         when(redis.get("k")).thenReturn(new SimpleValueWrapper("v"));
         RedisHealthChecker health = mock(RedisHealthChecker.class);
@@ -35,12 +35,13 @@ class FallbackCacheLookupTest {
         assertThat(cache.get("k").get()).isEqualTo("v");
         assertThat(caffeine.getIfPresent("k")).isEqualTo("v");
         assertThat(cache.get("k").get()).isEqualTo("v");
-        verify(redis, times(1)).get("k");
+        verify(redis, times(2)).get("k");
     }
 
     @Test
-    void l1HitSkipsRedis() {
+    void healthyRedisIgnoresStaleL1() {
         RedisCache redis = mock(RedisCache.class);
+        when(redis.get("k")).thenReturn(new SimpleValueWrapper("shared"));
         RedisHealthChecker health = mock(RedisHealthChecker.class);
         when(health.isRedisHealthy()).thenReturn(true);
         com.github.benmanes.caffeine.cache.Cache<Object, Object> caffeine = Caffeine.newBuilder()
@@ -49,7 +50,24 @@ class FallbackCacheLookupTest {
         caffeine.put("k", "local");
 
         FallbackCache cache = new FallbackCache("test", redis, caffeine, health);
-        assertThat(cache.get("k").get()).isEqualTo("local");
-        verify(redis, times(0)).get("k");
+        assertThat(cache.get("k").get()).isEqualTo("shared");
+        verify(redis, times(1)).get("k");
+        assertThat(caffeine.getIfPresent("k")).isEqualTo("shared");
+    }
+
+    @Test
+    void redisMissInvalidatesStaleL1() {
+        RedisCache redis = mock(RedisCache.class);
+        when(redis.get("k")).thenReturn(null);
+        RedisHealthChecker health = mock(RedisHealthChecker.class);
+        when(health.isRedisHealthy()).thenReturn(true);
+        com.github.benmanes.caffeine.cache.Cache<Object, Object> caffeine = Caffeine.newBuilder()
+                .maximumSize(100)
+                .build();
+        caffeine.put("k", "stale");
+
+        FallbackCache cache = new FallbackCache("test", redis, caffeine, health);
+        assertThat(cache.get("k")).isNull();
+        assertThat(caffeine.getIfPresent("k")).isNull();
     }
 }

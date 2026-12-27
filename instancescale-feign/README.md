@@ -16,4 +16,4 @@ instancescale:
       enabled: true
 ```
 
-`GET /actuator/feignstats` 默认只读，并且只允许本机访问。全局空值兜底 `instancescale.feign.null-fallback.enabled` 默认关闭。
+熔断挂在 OpenFeign `Client` 调用路径上。熔断器 OPEN 时直接拒绝，不再访问下游。`GET /actuator/feignstats` 默认只读，并且只允许本机访问。全局空值兜底 `instancescale.feign.null-fallback.enabled` 默认关闭。

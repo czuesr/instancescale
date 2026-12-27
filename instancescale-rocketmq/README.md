@@ -22,10 +22,10 @@ LocalMessageRelayTask          默认每 5s（relay-interval-ms）
   claimForSend                 多实例：PENDING → SENDING；失败则跳过
   MessageProducer.send
   成功 → SENT
-  失败 → 指数退避 2^retryCount * 5 秒，耗尽 → FAILED
+  失败 → CAS SENDING→PENDING，指数退避 2^retryCount * 5 秒，耗尽 → FAILED
 ```
 
-`LocalMessageRepository` 由业务库实现，并且必须实现 `claimForSend`。直接返回 true 会让多副本重复发送。状态在 `LocalMessageStatusEnum`，补偿任务是 `LocalMessageCompensationTask`。
+`LocalMessageRepository` 由业务库实现，并且必须实现 `claimForSend` 和 `rescheduleSending`。`claimForSend` 直接返回 true 会让多副本重复发送。`rescheduleSending` 必须带 `status=SENDING` 条件，避免重试写回覆盖 SENT / COMPLETED。状态在 `LocalMessageStatusEnum`，补偿任务是 `LocalMessageCompensationTask`。
 
 消息落成 `FAILED` 之后才会回调可选的 `LocalMessageFailedHandler`：中继重试耗尽，或补偿任务把卡住的 PENDING / SENT 标失败，并且 `updateByMessageId` 返回成功。业务实现该接口回滚不会再投递的副作用，例如释放秒杀库存。实现必须幂等，并自行记录异常。多个 Bean 由 `CompositeLocalMessageFailedHandler` 按 `@Order` 逐个调用，单个失败不影响其余。`SENDING` 超时只回退 `PENDING`，不触发回调。没有实现时行为与以前相同。
 

@@ -18,7 +18,7 @@ class AdminContextInterceptorTest {
 
     @Test
     void configuredTokenRejectsAdminIdentityWithoutGatewayHeader() throws Exception {
-        AdminContextInterceptor interceptor = new AdminContextInterceptor("secret");
+        AdminContextInterceptor interceptor = new AdminContextInterceptor("secret", true);
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("userNo", "admin1");
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -26,5 +26,38 @@ class AdminContextInterceptorTest {
         assertThat(interceptor.preHandle(request, response, new Object())).isFalse();
         assertThat(response.getStatus()).isEqualTo(HttpServletResponse.SC_UNAUTHORIZED);
         assertThat(AdminContext.get()).isNull();
+    }
+
+    @Test
+    void blankTokenDoesNotBindUnsignedAdminIdentityWhenHeaderBindingDisabled() throws Exception {
+        AdminContextInterceptor interceptor = new AdminContextInterceptor("");
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("userNo", "admin1");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        assertThat(interceptor.preHandle(request, response, new Object())).isTrue();
+        assertThat(AdminContext.get().getUserNo()).isNull();
+    }
+
+    @Test
+    void configuredTokenDoesNotBindAdminIdentityWhenHeaderBindingDisabled() throws Exception {
+        AdminContextInterceptor interceptor = new AdminContextInterceptor("secret", false);
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("userNo", "admin1");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        assertThat(interceptor.preHandle(request, response, new Object())).isTrue();
+        assertThat(AdminContext.get().getUserNo()).isNull();
+    }
+
+    @Test
+    void bindingEnabledAcceptsMatchingGatewayToken() throws Exception {
+        AdminContextInterceptor interceptor = new AdminContextInterceptor("secret", true);
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("userNo", "admin1");
+        request.addHeader(AdminContextInterceptor.GATEWAY_TOKEN_HEADER, "secret");
+
+        assertThat(interceptor.preHandle(request, new MockHttpServletResponse(), new Object())).isTrue();
+        assertThat(AdminContext.get().getUserNo()).isEqualTo("admin1");
     }
 }

@@ -36,8 +36,9 @@
 
 | 优先级 | 问题 | 说明 |
 |--------|------|------|
-| P1 | Maven Central | 发布插件和 POM 元数据已准备。仍需验证 `io.instancescale` 命名空间，并把版本改成非 SNAPSHOT 后再上传。在此之前继续本地 `mvn install` |
 | P2 | 网关集群 | 模板多实例令牌走 Redis；独立网关的集群路由仍需消费方环境验证 |
 | P3 | 模板履约 | 支付走可扩展通道，默认 `mock`；发货仍是状态流转，没有接物流 |
+
+坐标仍是 `1.0-SNAPSHOT`。当前用法是在本仓库执行 `mvn -Pall install` 后本地引用，不发布到 Maven Central。
 
 历史升级记录见 [UPGRADE.md](UPGRADE.md) 与 [CHANGELOG.md](CHANGELOG.md)。

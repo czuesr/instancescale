@@ -243,7 +243,7 @@ public class FeignEnhanceProperties {
      */
     @Data
     public static class ServiceConfig {
-        /** 是否对该服务禁用熔断（true 时该服务调用不经过熔断器） */
+        /** 是否对该服务启用熔断。false 时该服务调用不经过熔断器；未配置时跟随全局开关。 */
         private Boolean circuitBreakerEnabled;
 
         /** 该服务特定的超时时间（覆盖 OkHttp 全局超时） */

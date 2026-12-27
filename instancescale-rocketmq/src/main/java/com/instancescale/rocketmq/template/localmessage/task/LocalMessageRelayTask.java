@@ -150,7 +150,11 @@ public class LocalMessageRelayTask {
                     msg.setStatus(LocalMessageStatusEnum.PENDING);
                     msg.setNextRetryTime(OffsetDateTime.now(ZoneOffset.UTC).plusSeconds((long) Math.pow(2, retryCount) * 5));
                     log.warn("[LocalMessageRelayTask] 消息发送失败, 第{}次重试: id={}", retryCount, msg.getMessageId(), e);
-                    repository.updateByMessageId(msg);
+                    boolean rescheduled = repository.rescheduleSending(msg);
+                    if (!rescheduled) {
+                        log.warn("[LocalMessageRelayTask] SENDING→PENDING CAS 未命中, 跳过重试写回: messageId={}",
+                                msg.getMessageId());
+                    }
                 }
             }
         }

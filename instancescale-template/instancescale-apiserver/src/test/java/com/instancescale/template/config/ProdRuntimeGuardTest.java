@@ -22,6 +22,15 @@ class ProdRuntimeGuardTest {
         assertThatCode(() -> new ProdRuntimeGuard(secureProd()).run(null)).doesNotThrowAnyException();
     }
 
+    @Test
+    void bindUserNoHeaderRequiresGatewayToken() {
+        MockEnvironment env = secureProd();
+        env.setProperty("instancescale.security.bind-user-no-header", "true");
+        assertThatThrownBy(() -> new ProdRuntimeGuard(env).run(null))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("INSTANCESCALE_SECURITY_GATEWAY_TOKEN");
+    }
+
     private static MockEnvironment secureProd() {
         MockEnvironment env = new MockEnvironment();
         env.setActiveProfiles("prod");
@@ -30,7 +39,6 @@ class ProdRuntimeGuardTest {
         env.setProperty("instancescale.file.minio.access-key", "minio-user");
         env.setProperty("instancescale.file.minio.secret-key", "minio-secret");
         env.setProperty("instancescale.template.field-key", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");
-        env.setProperty("instancescale.security.gateway-token", "gateway-secret");
         env.setProperty("instancescale.template.demo-login-enabled", "false");
         return env;
     }

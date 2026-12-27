@@ -108,6 +108,21 @@ public class TemplateLocalMessageRepository implements LocalMessageRepository {
     }
 
     @Override
+    public boolean rescheduleSending(LocalMessage message) {
+        LambdaUpdateWrapper<LocalMessagePo> wrapper = new LambdaUpdateWrapper<LocalMessagePo>()
+                .eq(LocalMessagePo::getMessageId, message.getMessageId())
+                .eq(LocalMessagePo::getTopic, message.getTopic())
+                .eq(LocalMessagePo::getStatus, LocalMessageStatusEnum.SENDING)
+                .set(LocalMessagePo::getStatus, LocalMessageStatusEnum.PENDING)
+                .set(LocalMessagePo::getRetryCount, message.getRetryCount())
+                .set(LocalMessagePo::getErrorMessage, message.getErrorMessage())
+                .set(LocalMessagePo::getLastSendTime, message.getLastSendTime())
+                .set(LocalMessagePo::getNextRetryTime, message.getNextRetryTime())
+                .set(LocalMessagePo::getModifyTime, OffsetDateTime.now(ZoneOffset.UTC));
+        return mapper.update(null, wrapper) == 1;
+    }
+
+    @Override
     public List<LocalMessage> findStuckMessages(String status, OffsetDateTime deadline, int limit) {
         LocalMessageStatusEnum statusEnum = LocalMessageStatusEnum.valueOf(status);
         List<LocalMessagePo> rows = mapper.selectList(new LambdaQueryWrapper<LocalMessagePo>()

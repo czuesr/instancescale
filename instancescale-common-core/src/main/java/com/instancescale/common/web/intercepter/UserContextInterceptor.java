@@ -38,8 +38,9 @@ import java.nio.charset.StandardCharsets;
  *
  * <p><b>安全注意事项：</b></p>
  * <ul>
- *     <li>配置了 {@code instancescale.security.gateway-token} 时，非空 {@code userNo} 必须携带匹配的 {@code X-InstanceScale-Gateway-Token}（兼容 {@code X-Sy-Gateway-Token}），否则 401 且不绑定上下文</li>
- *     <li>令牌为空时保持原行为（本地开发不校验）；{@code userNo} 为空的公开请求直接放行</li>
+ *     <li>只有 {@code instancescale.security.bind-user-no-header=true} 时才读取明文身份头</li>
+ *     <li>打开绑定后，配置了 {@code instancescale.security.gateway-token} 时，非空 {@code userNo} 必须携带匹配的 {@code X-InstanceScale-Gateway-Token}（兼容 {@code X-Sy-Gateway-Token}），否则 401 且不绑定上下文</li>
+ *     <li>仅配置网关令牌不会重新信任 {@code userNo}；{@code userNo} 为空的公开请求直接放行</li>
  *     <li>昵称和令牌ID等字段可能包含特殊字符，需要 URL 解码</li>
  * </ul>
  *
@@ -58,9 +59,8 @@ public class UserContextInterceptor implements HandlerInterceptor {
     private final String gatewayToken;
 
     /**
-     * When false, ignore the unsigned {@code userNo} header. Login-token interceptors
-     * can still populate {@link UserContext}. A configured gateway token still trusts
-     * the header after the shared-secret check.
+     * When false, ignore the unsigned {@code userNo} header even if a gateway token is configured.
+     * Login-token interceptors can still populate {@link UserContext}.
      */
     private final boolean bindUserNoHeader;
 
@@ -112,10 +112,10 @@ public class UserContextInterceptor implements HandlerInterceptor {
      * @throws Exception 处理过程中可能抛出的异常
      */
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-        // 从请求头中获取用户信息。模板默认关闭明文身份头，改由登录令牌拦截器写入上下文。
-        boolean trustIdentityHeaders = this.bindUserNoHeader || StringUtils.isNotBlank(this.gatewayToken);
+        // 只在显式打开 bind-user-no-header 时读取明文身份头。网关令牌只负责校验，不负责重新打开信任。
+        boolean trustIdentityHeaders = this.bindUserNoHeader;
         String userNo = trustIdentityHeaders ? request.getHeader("userNo") : null;
-        // 非空 userNo 必须来自持有共享令牌的网关（或带同一令牌的 Feign）。令牌未配置时保持原行为。
+        // 打开绑定后，非空 userNo 必须来自持有共享令牌的网关（或带同一令牌的 Feign）。令牌未配置时保持原行为。
         if (StringUtils.isNotBlank(this.gatewayToken) && StringUtils.isNotBlank(userNo)
                 && !GatewayTokenHeaders.matches(request, this.gatewayToken)) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);

@@ -57,6 +57,10 @@
 
 ### Fixed
 
+- Feign 调用经过 Resilience4j 熔断器。OPEN 时不再发起远程调用，异常仍交给重试和 fallback。
+- 明文 `userNo` 只在 `instancescale.security.bind-user-no-header=true` 时生效。只配置 `gateway-token` 不会重新信任该请求头。`/admin/**` 使用同一规则。
+- `FallbackCache` 在 Redis 健康时先读 Redis，并丢掉过期的本地 L1。
+- 本地消息发送失败后的重试写回改为 `SENDING→PENDING` CAS，避免覆盖已经 SENT 或 COMPLETED 的状态。
 - `prod` profile 拒绝本地默认数据库、Redis、MinIO 口令和演示字段密钥，并关闭演示账号 `13800000001` 登录。生产检查会在敏感字段迁移之前执行。
 - 模板默认 `java -jar` 关闭 Nacos 配置检查，避免接入 Nacos 依赖后本地启动失败。
 - Compose 的对象存储镜像改为可匿名拉取的 `pgsty/silo`，并固定版本摘要。Docker Hub 上的 `minio/minio` 已无法拉取，CI 冒烟会在启动依赖时失败。
