@@ -22,7 +22,7 @@ mvn -B -f instancescale-template/pom.xml clean test package
 java -jar instancescale-template/instancescale-apiserver/target/instancescale-apiserver-1.0.0-SNAPSHOT.jar
 ```
 
-演示账号：手机号 `13800000001`，密码 `Demo@123456`。
+演示账号只用于本机开发：手机号 `13800000001`，密码 `Demo@123456`。`prod` profile 会拒绝该账号登录。
 
 - 文档：http://localhost:8080/doc.html
 - 健康检查：http://localhost:8080/actuator/health

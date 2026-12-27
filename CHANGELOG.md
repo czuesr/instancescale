@@ -45,8 +45,14 @@
 - 模板手机号和邮箱按 AES 存储，查询走 HMAC。
 - 请求体默认限制 1MB；MinIO 健康检查。
 
+### Added
+
+- Compose `nacos` profile 提供三节点 Nacos 集群。模板 `nacos` profile 接入服务发现和配置，`scripts/cluster-smoke.sh` 验证双实例注册、跨实例令牌，以及停掉一个节点后仍可发现。
+
 ### Fixed
 
+- `prod` profile 拒绝本地默认数据库、Redis、MinIO 口令和演示字段密钥，并关闭演示账号 `13800000001` 登录。生产检查会在敏感字段迁移之前执行。
+- 模板默认 `java -jar` 关闭 Nacos 配置检查，避免接入 Nacos 依赖后本地启动失败。
 - Compose 的对象存储镜像改为可匿名拉取的 `pgsty/silo`，并固定版本摘要。Docker Hub 上的 `minio/minio` 已无法拉取，CI 冒烟会在启动依赖时失败。
 - CI 的 Windows 任务不再启动 Compose 依赖。GitHub `windows-latest` 的 Docker 引擎只跑 Windows 容器，Linux 依赖镜像会报 `no matching manifest`。运行时冒烟留在 Ubuntu；Windows 继续构建并测试框架和模板。
 - `BasePo` 创建字段更新时不再回写，避免 `updateById` 把 `create_time` 偏移 8 小时。

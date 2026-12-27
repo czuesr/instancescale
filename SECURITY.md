@@ -23,4 +23,5 @@
 - 模板只接受登录令牌，不信任明文身份头。Redis 中只保存令牌哈希。
 - `/metrics/json` 默认开启，并且只允许本机访问。生产环境应设置 `instancescale.monitor.api.enabled=false`。
 - `/actuator/prometheus` 默认只接受本机和内网来源。模板生产 profile 默认只暴露 `health` 与 `info`。
-- 本地 Compose 与模板默认密码、演示账号、字段加密密钥只用于本机开发。生产必须替换 `DB_PASSWORD`、`REDIS_PASSWORD`、MinIO 密钥和 `TEMPLATE_FIELD_KEY`（`openssl rand -base64 32`）。`prod` profile 会拒绝模板演示字段密钥。
+- 本地 Compose 与模板默认密码、演示账号、字段加密密钥只用于本机开发。生产必须替换 `DB_PASSWORD`、`REDIS_PASSWORD`、MinIO 密钥和 `TEMPLATE_FIELD_KEY`（`openssl rand -base64 32`）。`prod` profile 会拒绝这些本地默认值，并拒绝演示账号 `13800000001` 登录。
+- 本地 Nacos 集群关闭鉴权，Compose 端口只绑定 `127.0.0.1`。其中的 token 与 identity 默认值不能用于生产。
