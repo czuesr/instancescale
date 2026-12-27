@@ -1,11 +1,15 @@
 package com.instancescale.feign.config;
 
+import com.instancescale.feign.circuitbreaker.CircuitBreakerCapability;
+import com.instancescale.feign.circuitbreaker.CircuitBreakerFeignClient;
+import com.instancescale.feign.circuitbreaker.CircuitBreakerStateChangeListener;
 import com.instancescale.feign.endpoint.FeignStatisticsEndpoint;
 import com.instancescale.feign.fallback.TypedNullFallbackFactory;
 import com.instancescale.feign.interceptor.FeignRequestInterceptor;
 import com.instancescale.feign.interceptor.FeignResponseInterceptor;
 import com.instancescale.feign.retry.EnhancedRetryer;
 import com.instancescale.feign.statistics.FeignStatisticsCollector;
+import feign.Capability;
 import feign.Logger;
 import feign.RequestInterceptor;
 import feign.Retryer;
@@ -20,10 +24,12 @@ import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
@@ -59,7 +65,7 @@ import java.util.concurrent.TimeUnit;
 @ConditionalOnClass(feign.Feign.class)
 @ConditionalOnProperty(prefix = "instancescale.feign", name = "enabled", havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(FeignEnhanceProperties.class)
-@Import(FeignGlobalNullFallbackSpecificationConfiguration.class)
+@Import({FeignGlobalNullFallbackSpecificationConfiguration.class, FeignCircuitBreakerSpecificationConfiguration.class})
 @Slf4j
 public class FeignEnhanceAutoConfiguration {
 
@@ -218,6 +224,41 @@ public class FeignEnhanceAutoConfiguration {
 
         // 返回注册表：每个服务名对应一个独立的 CircuitBreaker 实例
         return CircuitBreakerRegistry.of(defaultConfig);
+    }
+
+    /**
+     * 把熔断挂到 OpenFeign Client 构建路径。OPEN 时不再发起远程调用。
+     */
+    @Bean
+    @ConditionalOnBean(CircuitBreakerRegistry.class)
+    @ConditionalOnMissingBean(name = "instancescaleCircuitBreakerCapability")
+    public Capability instancescaleCircuitBreakerCapability(CircuitBreakerRegistry circuitBreakerRegistry) {
+        return new CircuitBreakerCapability(circuitBreakerRegistry, feignEnhanceProperties);
+    }
+
+    /**
+     * 编程式熔断 API，供统计端点和运维调用。真正的 HTTP 调用走 {@link CircuitBreakerCapability}。
+     */
+    @Bean
+    @ConditionalOnBean(CircuitBreakerRegistry.class)
+    @ConditionalOnMissingBean
+    public CircuitBreakerFeignClient circuitBreakerFeignClient(CircuitBreakerRegistry circuitBreakerRegistry) {
+        return new CircuitBreakerFeignClient(circuitBreakerRegistry);
+    }
+
+    @Bean
+    @ConditionalOnBean(CircuitBreakerRegistry.class)
+    @ConditionalOnMissingBean
+    public CircuitBreakerStateChangeListener circuitBreakerStateChangeListener(ApplicationEventPublisher eventPublisher) {
+        return new CircuitBreakerStateChangeListener(eventPublisher);
+    }
+
+    @Bean
+    @ConditionalOnBean({CircuitBreakerRegistry.class, CircuitBreakerStateChangeListener.class})
+    public SmartInitializingSingleton circuitBreakerListenerRegistrar(
+            CircuitBreakerRegistry circuitBreakerRegistry,
+            CircuitBreakerStateChangeListener listener) {
+        return () -> listener.registerListeners(circuitBreakerRegistry);
     }
 
     /**

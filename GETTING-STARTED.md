@@ -6,10 +6,10 @@
 
 - JDK 17（本地也可用 21）
 - Maven 3.9+
-- Spring Boot 4.1.4 / Spring Cloud 2025.1.6
+- Spring Boot 4.1.4 / Spring Cloud 2025.1.6 / Spring Cloud Alibaba 2025.1.0.0。兼容说明见 [UPGRADE.md](UPGRADE.md)。
 - Docker（用来起 PostgreSQL、Redis、RocketMQ、MinIO 和监控）
 
-当前坐标是 `1.0-SNAPSHOT`，需要先安装到本地仓库。Maven Central 发布尚未完成。
+当前坐标是 `1.0-SNAPSHOT`，需要先安装到本地仓库。Maven Central 发布步骤见 [RELEASING.md](RELEASING.md)。
 
 ## 2. 安装框架
 
@@ -27,6 +27,8 @@ Windows 也可以：
 ```
 
 `up.ps1` / `up.sh` 会跑框架测试、打包模板；Docker 可用时还会拉起依赖。
+
+业务项目如果自己导入 Spring Cloud BOM，先导入 `instancescale-parent`，或至少先导入 `resilience4j-bom` 2.4.0。Spring Cloud 2025.1.6 会把多数 Resilience4j 构件锁在 2.3.0。说明见 [UPGRADE.md](UPGRADE.md)。
 
 ## 3. 启动本地依赖
 
@@ -200,7 +202,7 @@ docker compose --profile observe up -d
 
 ## 7. 生产前检查
 
-- 设置 `INSTANCESCALE_SECURITY_GATEWAY_TOKEN`
+- 打开 `instancescale.security.bind-user-no-header` 时，必须设置 `INSTANCESCALE_SECURITY_GATEWAY_TOKEN`
 - 设置 `DB_PASSWORD`、`REDIS_PASSWORD`、`MINIO_ENDPOINT`、`MINIO_ACCESS_KEY`、`MINIO_SECRET_KEY`
 - 设置 `TEMPLATE_FIELD_KEY`：用 `openssl rand -base64 32` 生成 32 字节 Base64 密钥。本地默认演示密钥只适合本机开发，`prod` profile 会拒绝该默认值，也会拒绝数据库、Redis、MinIO 的本地默认口令
 - 生产环境关闭演示账号登录。`prod` profile 会拒绝 `13800000001` 登录

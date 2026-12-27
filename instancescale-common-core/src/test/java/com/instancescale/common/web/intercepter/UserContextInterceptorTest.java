@@ -88,6 +88,18 @@ class UserContextInterceptorTest {
     }
 
     @Test
+    void configuredTokenDoesNotReenableUnsignedUserNoWhenBindingDisabled() throws Exception {
+        UserContextInterceptor interceptor = new UserContextInterceptor("secret", false);
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("userNo", "spoofed");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        assertThat(interceptor.preHandle(request, response, new Object())).isTrue();
+        assertThat(UserContext.get().getUserNo()).isNull();
+        assertThat(response.getStatus()).isEqualTo(200);
+    }
+
+    @Test
     void publicRequestWithoutUserNoPassesEvenWhenTokenConfigured() throws Exception {
         UserContextInterceptor interceptor = new UserContextInterceptor("secret", true);
         MockHttpServletRequest request = new MockHttpServletRequest();

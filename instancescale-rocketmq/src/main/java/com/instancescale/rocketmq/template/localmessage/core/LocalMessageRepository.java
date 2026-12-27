@@ -21,6 +21,7 @@ import java.util.Optional;
  *   <li>findStuckMessages 查询条件：status=指定状态 AND 最后更新时间 < deadline</li>
  *   <li>complete 和 fail 方法用于更新消息状态</li>
  *   <li>compareAndSetStatus 必须带 status=from 条件，避免覆盖已变化的状态</li>
+ *   <li>rescheduleSending 必须带 status=SENDING 条件，把失败重试写回 PENDING</li>
  * </ul>
  * </p>
  *
@@ -130,6 +131,19 @@ public interface LocalMessageRepository {
      */
     default boolean compareAndSetStatus(String messageId, String topic,
             LocalMessageStatusEnum from, LocalMessageStatusEnum to, String errorMessage) {
+        return false;
+    }
+
+    /**
+     * 发送失败后的重试写回：仅当当前仍是 SENDING 时改回 PENDING，并写入重试次数、错误和下次时间。
+     * <p>
+     * 默认返回 false。未覆盖时中继不会用无条件 {@code updateByMessageId} 覆盖已经 SENT / COMPLETED 的行。
+     * </p>
+     *
+     * @param message 已填好 retryCount、errorMessage、lastSendTime、nextRetryTime 的消息
+     * @return true if exactly one SENDING row was updated
+     */
+    default boolean rescheduleSending(LocalMessage message) {
         return false;
     }
 

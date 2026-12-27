@@ -11,6 +11,11 @@
     <name>instancescale-framework</name>
     <description>InstanceScale — multi-instance, high-concurrency microservice framework</description>
 
+    <properties>
+        <!-- 聚合 POM 不发布。模块由 instancescale-parent 的 central profile 发布。 -->
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
+
     <licenses>
         <license>
             <name>Apache License, Version 2.0</name>

@@ -18,8 +18,12 @@
 
 ### Changed
 
+- Feign 不再引入 Spring Cloud circuitbreaker starter，熔断只走 Resilience4j 2.4 的 Boot 4 模块。
+- 模板在 Spring Cloud BOM 之前导入 Resilience4j 2.4.0 BOM，避免消费方工程把 Resilience4j 锁回 2.3.0。
+- 兼容说明改为以本仓库验证过的 Boot 4.1.4 组合为准，并写明 SCA 官方表仍列 Boot 4.0.x。
+- Parent 补齐 Maven Central 所需的 URL、开发者、SCM，以及 `-Pcentral` 发布配置。正式上传仍要先验证命名空间。门面模块补了公开类型，便于生成 sources 和 javadoc。
 - 分布式锁切面在存在 `RedissonClient` 时默认启用；前缀改为 `instancescale.lock.*`，并兼容旧键。
-- Resilience4j 统一到 2.4.0；Feign 排除 `resilience4j-spring-boot3`。
+- Resilience4j 统一到 2.4.0。
 - 构建基线升级到 Spring Boot 4.1.4、Spring Cloud 2025.1.6、Spring Cloud Alibaba 2025.1.0.0。配套 MyBatis-Plus 3.5.19、Redisson 4.7.0、Knife4j 5.0.0、Spring AI 2.0.4。
 - 默认反应堆只构建通用技术模块。Feed 使用 `-Pbusiness`，AI 使用 `-Pai`。
 - 限流默认 `mode=redis` + 滑动窗口。
@@ -53,6 +57,10 @@
 
 ### Fixed
 
+- Feign 调用经过 Resilience4j 熔断器。OPEN 时不再发起远程调用，异常仍交给重试和 fallback。
+- 明文 `userNo` 只在 `instancescale.security.bind-user-no-header=true` 时生效。只配置 `gateway-token` 不会重新信任该请求头。`/admin/**` 使用同一规则。
+- `FallbackCache` 在 Redis 健康时先读 Redis，并丢掉过期的本地 L1。
+- 本地消息发送失败后的重试写回改为 `SENDING→PENDING` CAS，避免覆盖已经 SENT 或 COMPLETED 的状态。
 - `prod` profile 拒绝本地默认数据库、Redis、MinIO 口令和演示字段密钥，并关闭演示账号 `13800000001` 登录。生产检查会在敏感字段迁移之前执行。
 - 模板默认 `java -jar` 关闭 Nacos 配置检查，避免接入 Nacos 依赖后本地启动失败。
 - Compose 的对象存储镜像改为可匿名拉取的 `pgsty/silo`，并固定版本摘要。Docker Hub 上的 `minio/minio` 已无法拉取，CI 冒烟会在启动依赖时失败。

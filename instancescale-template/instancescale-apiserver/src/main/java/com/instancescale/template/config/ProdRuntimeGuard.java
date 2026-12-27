@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 /**
- * 生产启动检查：默认口令、演示字段密钥和空网关令牌直接拒绝启动。
+ * 生产启动检查：默认口令、演示字段密钥直接拒绝启动。打开明文身份头时还必须配置网关令牌。
  */
 @Component
 @Profile("prod")
@@ -36,8 +36,11 @@ public class ProdRuntimeGuard implements ApplicationRunner {
         if (!StringUtils.hasText(fieldKey) || fieldKey.startsWith("<") || DEMO_FIELD_KEY.equals(fieldKey)) {
             throw new IllegalStateException("prod 环境必须设置独立的 TEMPLATE_FIELD_KEY");
         }
-        if (!StringUtils.hasText(environment.getProperty("instancescale.security.gateway-token"))) {
-            throw new IllegalStateException("prod 环境必须设置 INSTANCESCALE_SECURITY_GATEWAY_TOKEN");
+        boolean bindUserNoHeader = environment.getProperty(
+                "instancescale.security.bind-user-no-header", Boolean.class, false);
+        if (Boolean.TRUE.equals(bindUserNoHeader)
+                && !StringUtils.hasText(environment.getProperty("instancescale.security.gateway-token"))) {
+            throw new IllegalStateException("prod 环境打开 bind-user-no-header 时必须设置 INSTANCESCALE_SECURITY_GATEWAY_TOKEN");
         }
         if (environment.getProperty("instancescale.template.demo-login-enabled", Boolean.class, false)) {
             throw new IllegalStateException("prod 环境必须关闭演示账号登录");

@@ -27,7 +27,7 @@ rocketmq:
 
 instancescale:
   security:
-    gateway-token: ${INSTANCESCALE_SECURITY_GATEWAY_TOKEN}
+    gateway-token: ${INSTANCESCALE_SECURITY_GATEWAY_TOKEN:}
     bind-user-no-header: false
   template:
     field-key: ${TEMPLATE_FIELD_KEY}

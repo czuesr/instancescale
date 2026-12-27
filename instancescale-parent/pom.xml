@@ -17,6 +17,7 @@
 
     <name>instancescale-parent</name>
     <description>InstanceScale BOM and shared Maven configuration</description>
+    <url>https://github.com/czuesr/instancescale</url>
 
     <licenses>
         <license>
@@ -25,6 +26,20 @@
             <distribution>repo</distribution>
         </license>
     </licenses>
+
+    <developers>
+        <developer>
+            <name>czuesr</name>
+            <url>https://github.com/czuesr</url>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/czuesr/instancescale.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/czuesr/instancescale.git</developerConnection>
+        <url>https://github.com/czuesr/instancescale</url>
+        <tag>HEAD</tag>
+    </scm>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -128,7 +143,7 @@
             <!-- Spring Cloud Alibaba BOM：统一管理 Nacos、Sentinel、RocketMQ 等
                  阿里巴巴微服务组件的版本。
                  2025.1.0.0 是 Maven Central 上 Boot 4 线的 GA。
-                 官方矩阵仍写 Boot 4.0.x；与 4.1.4 的组合以本次回归结果为准。 -->
+                 官方兼容表仍写 Boot 4.0.x。本仓库在 4.1.4 上完成了回归，采用该组合。 -->
             <dependency>
                 <groupId>com.alibaba.cloud</groupId>
                 <artifactId>spring-cloud-alibaba-dependencies</artifactId>
@@ -358,8 +373,7 @@
 
             <!-- ============================================================
                  弹性 & 容错（Resilience4j）
-                 BOM 已在 Cloud BOM 之前导入。这里再钉死常用构件，
-                 并显式管理 boot3 starter，避免被 circuitbreaker 传递进来后版本漂移。
+                 BOM 已在 Cloud BOM 之前导入。这里再钉死常用构件，版本与 Feign 使用的 Boot 4 模块一致。
                  ============================================================ -->
             <dependency>
                 <groupId>io.github.resilience4j</groupId>
@@ -682,5 +696,68 @@
         </dependencies>
     </dependencyManagement>
 
+    <profiles>
+        <!-- 发布到 Maven Central。日常 install 不启用。版本不能是 SNAPSHOT。 -->
+        <profile>
+            <id>central</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-source-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>attach-sources</id>
+                                <goals>
+                                    <goal>jar-no-fork</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>attach-javadocs</id>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                        <configuration>
+                            <doclint>none</doclint>
+                            <failOnError>false</failOnError>
+                            <quiet>true</quiet>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>3.2.8</version>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.12.0</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <autoPublish>false</autoPublish>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 
 </project>

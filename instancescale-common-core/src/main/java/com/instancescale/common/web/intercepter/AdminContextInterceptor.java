@@ -44,8 +44,9 @@ import java.nio.charset.StandardCharsets;
  *
  * <p><b>安全注意事项：</b></p>
  * <ul>
- *     <li>配置了 {@code instancescale.security.gateway-token} 时，非空 {@code userNo} 必须携带匹配的 {@code X-InstanceScale-Gateway-Token}（兼容 {@code X-Sy-Gateway-Token}），否则 401 且不绑定上下文</li>
- *     <li>令牌为空时保持原行为（本地开发不校验）；{@code userNo} 为空的公开请求直接放行</li>
+ *     <li>只有 {@code instancescale.security.bind-user-no-header=true} 时才读取明文身份头</li>
+ *     <li>打开绑定后，配置了 {@code instancescale.security.gateway-token} 时，非空 {@code userNo} 必须携带匹配的 {@code X-InstanceScale-Gateway-Token}（兼容 {@code X-Sy-Gateway-Token}），否则 401 且不绑定上下文</li>
+ *     <li>令牌为空且未打开绑定时，忽略未签名的 {@code userNo}</li>
  *     <li>管理员上下文包含更高权限，应严格控制 /admin/** 路径的访问</li>
  *     <li>管理员操作应记录完整的审计日志</li>
  * </ul>
@@ -59,19 +60,33 @@ public class AdminContextInterceptor implements HandlerInterceptor {
 
     static final String GATEWAY_TOKEN_HEADER = GatewayTokenHeaders.HEADER;
 
-    /** Blank means dev mode: bind userNo without a gateway token. */
+    /** Blank means the gateway-token check is skipped when header binding is on. */
     private final String gatewayToken;
 
-    /** 默认构造函数（不校验网关令牌） */
+    /**
+     * When false, ignore unsigned identity headers even if the gateway token is blank.
+     */
+    private final boolean bindUserNoHeader;
+
+    /** 默认构造函数：不信任明文身份头 */
     public AdminContextInterceptor() {
-        this("");
+        this("", false);
     }
 
     /**
      * @param gatewayToken {@code instancescale.security.gateway-token}; blank disables the check
      */
     public AdminContextInterceptor(String gatewayToken) {
+        this(gatewayToken, false);
+    }
+
+    /**
+     * @param gatewayToken     {@code instancescale.security.gateway-token}; blank disables the check
+     * @param bindUserNoHeader whether to copy {@code userNo} from the request header
+     */
+    public AdminContextInterceptor(String gatewayToken, boolean bindUserNoHeader) {
         this.gatewayToken = gatewayToken == null ? "" : gatewayToken.trim();
+        this.bindUserNoHeader = bindUserNoHeader;
     }
 
     /**
@@ -102,24 +117,20 @@ public class AdminContextInterceptor implements HandlerInterceptor {
      * @throws Exception 处理过程中可能抛出的异常
      */
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-        // 从请求头中获取管理员信息
-        String userNo = request.getHeader("userNo");
-        // 非空 userNo 必须来自持有共享令牌的网关（或带同一令牌的 Feign）。令牌未配置时保持原行为。
+        boolean trustIdentityHeaders = this.bindUserNoHeader;
+        String userNo = trustIdentityHeaders ? request.getHeader("userNo") : null;
+        // 打开绑定后，非空 userNo 必须来自持有共享令牌的网关（或带同一令牌的 Feign）。令牌未配置时保持原行为。
         if (StringUtils.isNotBlank(this.gatewayToken) && StringUtils.isNotBlank(userNo)
                 && !GatewayTokenHeaders.matches(request, this.gatewayToken)) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return false;
         }
-        // 昵称需要 URL 解码
-        String userNickname = this.decodeHeader(request.getHeader("userNickname"));
-        String userPhone = request.getHeader("userPhone");
-        String userEmail = request.getHeader("userEmail");
-        // 语言偏好
+        String userNickname = trustIdentityHeaders ? this.decodeHeader(request.getHeader("userNickname")) : null;
+        String userPhone = trustIdentityHeaders ? request.getHeader("userPhone") : null;
+        String userEmail = trustIdentityHeaders ? request.getHeader("userEmail") : null;
         String language = this.decodeHeader(request.getHeader("Accept-Language"));
-        // 令牌ID
-        String tokenId = this.decodeHeader(request.getHeader("token_id"));
+        String tokenId = trustIdentityHeaders ? this.decodeHeader(request.getHeader("token_id")) : null;
 
-        // 构建管理员上下文
         AdminContext adminContext = new AdminContext();
         adminContext.setUserNo(userNo);
         adminContext.setNickname(userNickname);
@@ -128,7 +139,6 @@ public class AdminContextInterceptor implements HandlerInterceptor {
         adminContext.setLanguageCode(language);
         adminContext.setTokenId(tokenId);
 
-        // 将管理员上下文绑定到当前线程，后续业务代码可通过 AdminContext.get() 获取
         AdminContext.set(adminContext);
 
         return HandlerInterceptor.super.preHandle(request, response, handler);
@@ -156,7 +166,6 @@ public class AdminContextInterceptor implements HandlerInterceptor {
             try {
                 return URLDecoder.decode(headerValue, StandardCharsets.UTF_8);
             } catch (Exception var3) {
-                // 解码失败时保持原始值
                 return headerValue;
             }
         }

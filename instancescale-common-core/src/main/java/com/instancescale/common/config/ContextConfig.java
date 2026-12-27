@@ -115,7 +115,7 @@ public class ContextConfig implements WebMvcConfigurer {
      */
     @Bean
     public AdminContextInterceptor adminContextInterceptor() {
-        return new AdminContextInterceptor(gatewayToken);
+        return new AdminContextInterceptor(gatewayToken, bindUserNoHeader);
     }
 
     @Bean

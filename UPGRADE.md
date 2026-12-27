@@ -10,7 +10,7 @@
 |---|---|---|
 | Spring Boot | **4.1.4** | 4.1 线最新补丁，OSS 支持到 **2027-07-31** |
 | Spring Cloud | **2025.1.6** | Oakwood，官方矩阵覆盖 Boot **4.0.x / 4.1.x**（4.1 从 2025.1.2 起） |
-| Spring Cloud Alibaba | **2025.1.0.0** | Maven Central 上 Boot 4 线的 GA。官方矩阵仍写 Boot 4.0.x |
+| Spring Cloud Alibaba | **2025.1.0.0** | Maven Central 上 Boot 4 线的 GA。本仓库在 Boot 4.1.4 上完成编译、测试和 Nacos 3.1.1 验收 |
 | JDK | **17**（可跑 21） | Boot 4.1 支持 17–26；CI 使用 17 |
 
 配套关系（2026-12）：
@@ -36,16 +36,21 @@
 
 ## 回归结果
 
-- `mvn -B -Pall test`：59 个测试套件，174 个测试，0 失败，0 错误，4 个跳过（Feed Redis 用例，本机无 Redis 时与升级前相同）。
+- `mvn -B -Pall test`：71 个测试类，216 个测试，0 失败，0 错误，0 跳过。
 - `mvn -B -Pall install -DskipTests`：成功。
-- `mvn -B -f instancescale-template/pom.xml package`：成功。模板没有单元测试。
+- `mvn -B -f instancescale-template/pom.xml test package`：模板 19 个测试通过，打包成功。
 - 本次本地回归使用 JDK 21；CI 仍固定 JDK 17。
 - 本机已验收 Nacos 3.1.1 三节点集群和模板双实例。网关集群路由仍需消费方环境验证。
 
-## 仍需单独验收
+## 兼容范围
 
-- SCA `2025.1.0.0` 官方文档面向 Boot 4.0.x。本仓库在 4.1.4 上完成了编译、单测，以及本机 Nacos 3.1.1 集群的 Discovery/Config 运行时验收。
-- Spring Cloud circuitbreaker 仍可能带入 `resilience4j-spring-boot3` 2.3.0，同时 Feign 使用 `resilience4j-spring-boot4` 2.4.0。单测通过，混用 Resilience4j 线仍是残留风险。
+本仓库的验证基线是 Spring Boot **4.1.4**、Spring Cloud **2025.1.6**、Spring Cloud Alibaba **2025.1.0.0**、JDK 17。这条组合已经通过编译、单测、模板测试，以及 Nacos 3.1.1 三节点的 Discovery/Config 验收。
+
+Spring Cloud 官方矩阵覆盖 Boot 4.0.x / 4.1.x。SCA 官方兼容表仍写 Boot 4.0.x。这里采用 4.1.4，依据是本仓库的回归结果。Boot 4.0 的 OSS 支持到 2026-12-31，不作为新项目基线。
+
+Feign 熔断使用 `resilience4j-spring-boot4` 2.4.0。`instancescale-feign` 不再引入 Spring Cloud 2025.1 的 circuitbreaker starter，因此框架自身不会带入 `resilience4j-spring-boot3`。
+
+Spring Cloud 2025.1.6 的 BOM 会把多数 Resilience4j 构件管理在 2.3.0，并且不管理 `resilience4j-spring-boot4`。消费方如果自己导入 Spring Cloud BOM，需要先导入 `resilience4j-bom` 2.4.0，或者直接使用 `instancescale-parent`。模板已经按这个顺序导入。
 
 ## 以后若升 4.2
 
