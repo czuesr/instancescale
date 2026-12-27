@@ -31,6 +31,7 @@ instancescale:
     bind-user-no-header: false
   template:
     field-key: ${TEMPLATE_FIELD_KEY}
+    demo-login-enabled: false
   file:
     minio:
       endpoint: ${MINIO_ENDPOINT}

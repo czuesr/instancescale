@@ -40,11 +40,11 @@
 - `mvn -B -Pall install -DskipTests`：成功。
 - `mvn -B -f instancescale-template/pom.xml package`：成功。模板没有单元测试。
 - 本次本地回归使用 JDK 21；CI 仍固定 JDK 17。
-- 未做真实 Nacos 集群、真 Broker、网关端到端启动验证。
+- 本机已验收 Nacos 3.1.1 三节点集群和模板双实例。网关集群路由仍需消费方环境验证。
 
 ## 仍需单独验收
 
-- SCA `2025.1.0.0` 官方文档面向 Boot 4.0.x。本仓库在 4.1.4 上完成了编译与单测，Nacos Discovery/Config 对真实集群的运行时兼容尚未验证。
+- SCA `2025.1.0.0` 官方文档面向 Boot 4.0.x。本仓库在 4.1.4 上完成了编译、单测，以及本机 Nacos 3.1.1 集群的 Discovery/Config 运行时验收。
 - Spring Cloud circuitbreaker 仍可能带入 `resilience4j-spring-boot3` 2.3.0，同时 Feign 使用 `resilience4j-spring-boot4` 2.4.0。单测通过，混用 Resilience4j 线仍是残留风险。
 
 ## 以后若升 4.2

@@ -27,6 +27,7 @@ import com.instancescale.userlog.annotation.UserLog;
 import com.instancescale.userlog.enums.UserActionType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,6 +54,8 @@ public class UserApiServiceImpl implements UserApiService {
     private final UserActionLogPoMapper userActionLogPoMapper;
     private final com.instancescale.template.persistence.dao.OrderDao orderDao;
     private final com.instancescale.template.persistence.dao.ProductDao productDao;
+    @Value("${instancescale.template.demo-login-enabled:true}")
+    private boolean demoLoginEnabled;
     private final com.instancescale.template.crypto.SensitiveFieldCodec sensitiveFieldCodec;
 
     @Override
@@ -111,6 +114,9 @@ public class UserApiServiceImpl implements UserApiService {
 
     @Override
     public UserApiResDTO login(UserApiLoginDTO req) {
+        if (!demoLoginEnabled && "13800000001".equals(req.getPhone())) {
+            throw new InstanceScaleException(BaseErrorCode.INVALID_PARAMETER, "手机号或密码错误");
+        }
         UserPo userPo = userDomainService.getByPhone(req.getPhone());
         if (userPo == null || !StringUtils.hasText(userPo.getPassword())
                 || !passwordEncoder.matches(req.getPassword(), userPo.getPassword())) {

@@ -1,0 +1,31 @@
+# 对接 docker compose --profile nacos 的三节点集群。默认 java -jar 不启用本 profile。
+spring:
+  config:
+    import: optional:nacos:instancescale-template.yaml
+  cloud:
+    discovery:
+      enabled: true
+    nacos:
+      server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848,127.0.0.1:8858,127.0.0.1:8868}
+      username: ${NACOS_USERNAME:}
+      password: ${NACOS_PASSWORD:}
+      discovery:
+        enabled: true
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848,127.0.0.1:8858,127.0.0.1:8868}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+      config:
+        enabled: true
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848,127.0.0.1:8858,127.0.0.1:8868}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        file-extension: yaml
+
+instancescale:
+  template:
+    # 空 URL 让 Feign 按服务名走 Nacos + LoadBalancer，而不是打回本机端口
+    self-url:
+    cluster-probe: ${instancescale.template.cluster-probe:missing}
+
+info:
+  cluster-probe: ${instancescale.template.cluster-probe:missing}

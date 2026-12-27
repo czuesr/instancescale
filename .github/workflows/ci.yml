@@ -56,6 +56,11 @@ jobs:
           python3 --version
           bash scripts/smoke.sh
           tail -n 80 /tmp/template.log
+          pkill -f instancescale-apiserver-1.0.0-SNAPSHOT.jar || true
+
+      - name: Nacos cluster smoke (Linux)
+        if: runner.os == 'Linux'
+        run: bash scripts/cluster-smoke.sh
 
       # GitHub-hosted windows-latest exposes a Windows-container Docker engine.
       # The deps images are Linux-only, so runtime smoke stays on ubuntu-latest.

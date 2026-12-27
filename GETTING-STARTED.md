@@ -34,6 +34,15 @@ Windows 也可以：
 docker compose --profile deps up -d
 ```
 
+Nacos 三节点集群需要和模板依赖一起启动。默认 `java -jar` 不连接 Nacos：
+
+```bash
+docker compose --profile deps --profile nacos up -d
+java -jar instancescale-template/instancescale-apiserver/target/instancescale-apiserver-1.0.0-SNAPSHOT.jar --spring.profiles.active=nacos
+```
+
+三个节点的本机端口是 `8848`、`8858`、`8868`，只绑定 `127.0.0.1`。集群验收脚本是 `scripts/cluster-smoke.sh` 或 `scripts/cluster-smoke.ps1`。本地集群关闭了 Nacos 客户端、运维和控制台鉴权，Compose 里的 token 与 identity 默认值只适合本机验证。生产环境要打开鉴权，并换成独立的 `NACOS_AUTH_TOKEN`、`NACOS_AUTH_IDENTITY_KEY` 和 `NACOS_AUTH_IDENTITY_VALUE`。
+
 默认：
 
 - PostgreSQL `localhost:5432`，库名 `instancescale_user`，用户 `postgres`，密码来自 `POSTGRES_PASSWORD`（默认 `instancescale`）
@@ -193,7 +202,8 @@ docker compose --profile observe up -d
 
 - 设置 `INSTANCESCALE_SECURITY_GATEWAY_TOKEN`
 - 设置 `DB_PASSWORD`、`REDIS_PASSWORD`、`MINIO_ENDPOINT`、`MINIO_ACCESS_KEY`、`MINIO_SECRET_KEY`
-- 设置 `TEMPLATE_FIELD_KEY`：用 `openssl rand -base64 32` 生成 32 字节 Base64 密钥。本地默认演示密钥只适合本机开发，`prod` profile 会拒绝该默认值
+- 设置 `TEMPLATE_FIELD_KEY`：用 `openssl rand -base64 32` 生成 32 字节 Base64 密钥。本地默认演示密钥只适合本机开发，`prod` profile 会拒绝该默认值，也会拒绝数据库、Redis、MinIO 的本地默认口令
+- 生产环境关闭演示账号登录。`prod` profile 会拒绝 `13800000001` 登录
 - 生产环境设置 `instancescale.monitor.api.enabled=false`，关闭 `/metrics/json`
 - 生产 profile 默认只暴露 `health` 与 `info`；如需 Prometheus，在内网打开。默认过滤器只接受本机和内网来源
 - Redis 使用独立密码，不要沿用示例默认值

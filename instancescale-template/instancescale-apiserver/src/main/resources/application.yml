@@ -29,6 +29,13 @@ spring:
     openfeign:
       circuitbreaker:
         enabled: false
+    nacos:
+      config:
+        enabled: false
+        import-check:
+          enabled: false
+      discovery:
+        enabled: false
   autoconfigure:
     exclude:
       # Feign 熔断走 instancescale-feign；Cloud Resilience4j 自动配置仍引用 Boot3 类型
@@ -91,6 +98,7 @@ instancescale:
       max-sessions: 5
     # 本地演示密钥，仅限本机开发。生产必须设置 TEMPLATE_FIELD_KEY（openssl rand -base64 32）
     field-key: ${TEMPLATE_FIELD_KEY:gpH04CwivnR23vl817R3ZNnVerkgGk/SS2LLx86N4dY=}
+    demo-login-enabled: ${TEMPLATE_DEMO_LOGIN_ENABLED:true}
     self-url: http://127.0.0.1:${server.port:8080}
   file:
     policy:

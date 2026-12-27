@@ -27,7 +27,8 @@
 
 - 模板依赖：PostgreSQL 16、Redis 7、RocketMQ 5.3.2、MinIO。
 - 模板默认配置可直接 `java -jar` 启动；生产检查见 [GETTING-STARTED.md](GETTING-STARTED.md)。
-- SCA 2025.1.0.0 官方矩阵仍写 Boot 4.0.x；真实 Nacos 集群未验证。
+- 本机已验收 Nacos 3.1.1 三节点集群：双模板实例注册、配置下发、跨实例令牌，以及停掉一个节点后仍可发现。默认启动不连接 Nacos。
+- `prod` profile 会拒绝本地默认数据库、Redis、MinIO 口令和演示字段密钥，并关闭演示账号登录。这些默认值只适合本机。
 - Resilience4j 由 parent 钉在 2.4.0。
 
 ## 仍遗留的问题
@@ -35,8 +36,7 @@
 | 优先级 | 问题 | 说明 |
 |--------|------|------|
 | P1 | Maven Central | 坐标仍是 `1.0-SNAPSHOT`，需要先本地 `mvn install` |
-| P2 | Spring Cloud Alibaba 运行时 | 4.1.4 上编译和单测已过，真实 Nacos 集群待验收 |
-| P2 | 集群回归 | 单测覆盖核心失败路径；多实例 Redis / 网关端到端仍需消费方环境验证 |
+| P2 | 网关集群 | 模板多实例令牌走 Redis；独立网关的集群路由仍需消费方环境验证 |
 | P3 | 模板履约 | 支付、发货是演示状态流转，没有接真实支付或物流 |
 
 历史升级记录见 [UPGRADE.md](UPGRADE.md) 与 [CHANGELOG.md](CHANGELOG.md)。
