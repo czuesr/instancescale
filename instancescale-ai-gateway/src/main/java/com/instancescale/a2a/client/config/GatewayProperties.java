@@ -35,9 +35,27 @@ public class GatewayProperties {
     /** RestTemplate 读超时（毫秒） */
     private int readTimeoutMs = 60_000;
 
+    /**
+     * 可选的 Nacos 发现。默认关闭，仍可用 {@code agents[].url} 静态注册。
+     */
+    private Nacos nacos = new Nacos();
+
     @Data
     public static class AgentConfig {
         private String name;
         private String url;
+    }
+
+    @Data
+    public static class Nacos {
+        /** 是否订阅 Nacos 上的下游 Agent。 */
+        private boolean enabled = false;
+        private String serverAddr = "127.0.0.1:8848";
+        private String namespace = "";
+        private String group = "DEFAULT_GROUP";
+        /** 要订阅的服务名，通常等于下游 Agent 的 Nacos service-name。 */
+        private List<String> services = new ArrayList<>();
+        private String username = "";
+        private String password = "";
     }
 }

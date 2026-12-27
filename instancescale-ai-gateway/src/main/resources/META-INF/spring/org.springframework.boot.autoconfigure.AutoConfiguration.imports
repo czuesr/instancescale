@@ -1,1 +1,2 @@
 com.instancescale.a2a.client.config.GatewayAutoConfiguration
+com.instancescale.a2a.client.config.GatewayNacosAutoConfiguration

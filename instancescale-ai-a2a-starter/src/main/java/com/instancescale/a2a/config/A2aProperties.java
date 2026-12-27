@@ -82,4 +82,29 @@ public class A2aProperties {
      * 任务仓库：memory（默认）| redis（需 StringRedisTemplate）。
      */
     private String taskStore = "memory";
+
+    /**
+     * 可选的 Nacos 注册。默认关闭，现有演示不必启动 Nacos。
+     */
+    private Nacos nacos = new Nacos();
+
+    @Data
+    public static class Nacos {
+        /** 是否把本 Agent 注册到 Nacos。 */
+        private boolean enabled = false;
+        /** Nacos 地址，多个节点用逗号分隔。 */
+        private String serverAddr = "127.0.0.1:8848";
+        /** 命名空间，空表示 public。 */
+        private String namespace = "";
+        /** 服务分组。 */
+        private String group = "DEFAULT_GROUP";
+        /** 服务名。空则使用 Agent 名称。 */
+        private String serviceName = "";
+        /** 注册 IP。空则从 {@code url} 解析，localhost 记为 127.0.0.1。 */
+        private String ip = "";
+        /** 注册端口。0 表示从 {@code url} 解析。 */
+        private int port = 0;
+        private String username = "";
+        private String password = "";
+    }
 }

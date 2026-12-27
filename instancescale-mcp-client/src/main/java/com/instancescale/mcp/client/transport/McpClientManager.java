@@ -32,6 +32,7 @@ public class McpClientManager {
     private final McpClientProperties clientProperties;
     private final McpClientFactory clientFactory;
     private final Map<String, ManagedMcpClient> clients = new LinkedHashMap<>();
+    private McpUrlResolver nacosUrlResolver;
 
     public McpClientManager(McpClientProperties clientProperties) {
         this.clientProperties = clientProperties;
@@ -54,6 +55,7 @@ public class McpClientManager {
             return;
         }
         try {
+            resolveNacosUrl(connectionName, connection);
             McpSyncClient client = clientFactory.create(connectionName, connection);
             client.initialize();
             clients.put(connectionName, new ManagedMcpClient(connectionName, connection, client, true));
@@ -75,6 +77,48 @@ public class McpClientManager {
     public void destroy() {
         clients.forEach((name, managed) -> closeClient(name, managed.getClient()));
         clients.clear();
+        if (nacosUrlResolver != null) {
+            nacosUrlResolver.close();
+            nacosUrlResolver = null;
+        }
+    }
+
+    private void resolveNacosUrl(String connectionName, McpConnectionProperties connection) {
+        if (connection.getTransport() == McpTransportType.STDIO || StringUtils.hasText(connection.getUrl())) {
+            return;
+        }
+        if (!StringUtils.hasText(connection.getNacosService())) {
+            return;
+        }
+        if (!nacosPresent()) {
+            throw new IllegalStateException("连接 [" + connectionName + "] 使用 nacos-service 需要依赖 com.alibaba.nacos:nacos-client");
+        }
+        if (nacosUrlResolver == null) {
+            nacosUrlResolver = createNacosResolver();
+        }
+        String url = nacosUrlResolver.resolve(connectionName, connection);
+        connection.setUrl(url);
+        log.info("[McpClientManager] 连接 [{}] 通过 Nacos 解析到 {}", connectionName, url);
+    }
+
+    private McpUrlResolver createNacosResolver() {
+        try {
+            Class<?> type = Class.forName("com.instancescale.mcp.client.transport.McpNacosUrlResolver");
+            return (McpUrlResolver) type.getConstructor(com.instancescale.mcp.client.config.McpClientProperties.Nacos.class)
+                    .newInstance(clientProperties.getNacos());
+        } catch (ReflectiveOperationException ex) {
+            throw new IllegalStateException("无法创建 MCP Nacos 地址解析器", ex);
+        }
+    }
+
+    private static boolean nacosPresent() {
+        try {
+            Class.forName("com.alibaba.nacos.api.naming.NamingService");
+            Class.forName("com.instancescale.mcp.client.transport.McpNacosUrlResolver");
+            return true;
+        } catch (ClassNotFoundException ex) {
+            return false;
+        }
     }
 
     private void closeClient(String connectionName, McpSyncClient client) {

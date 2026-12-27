@@ -5,6 +5,7 @@ import com.instancescale.a2a.client.config.GatewayProperties;
 import lombok.AllArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
 
 /**
  * Agent 注册器：应用启动时自动注册所有配置的下游 Agent。
@@ -28,6 +29,7 @@ import org.springframework.boot.ApplicationRunner;
  * </pre>
  */
 @AllArgsConstructor
+@Order(0)
 public class AgentRegistrar implements ApplicationRunner {
 
     private final AgentRegistry registry;

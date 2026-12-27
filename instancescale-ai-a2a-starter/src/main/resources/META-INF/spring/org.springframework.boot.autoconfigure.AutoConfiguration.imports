@@ -1,1 +1,2 @@
 com.instancescale.a2a.config.A2aAutoConfiguration
+com.instancescale.a2a.config.A2aNacosAutoConfiguration

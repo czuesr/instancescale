@@ -9,6 +9,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -77,5 +78,12 @@ public class GatewayAutoConfiguration {
                                                AgentRegistry agentRegistry,
                                                A2aClient a2aClient) {
         return new OrchestratorAgent(builder, agentRegistry, a2aClient);
+    }
+
+    @Bean
+    @ConditionalOnMissingClass("com.alibaba.nacos.api.naming.NamingService")
+    @ConditionalOnProperty(prefix = "instancescale.ai.gateway.nacos", name = "enabled", havingValue = "true")
+    public Object gatewayNacosClientMissing() {
+        throw new IllegalStateException("instancescale.ai.gateway.nacos.enabled=true 需要依赖 com.alibaba.nacos:nacos-client");
     }
 }

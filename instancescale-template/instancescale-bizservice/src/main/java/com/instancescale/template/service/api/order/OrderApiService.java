@@ -54,11 +54,19 @@ public interface OrderApiService {
     void cancel(Long id);
 
     /**
-     * 模拟支付：待支付 → 已支付。
+     * 支付待支付订单。未指定通道时走默认 mock 通道。
      *
      * @param id 订单ID
      */
     void pay(Long id);
+
+    /**
+     * 按指定通道支付。通道实现见 {@code PaymentChannel}，默认 {@code mock}。
+     *
+     * @param id      订单ID
+     * @param channel 支付通道，空则使用默认通道
+     */
+    void pay(Long id, String channel);
 
     /**
      * 模拟发货：已支付 → 已发货。

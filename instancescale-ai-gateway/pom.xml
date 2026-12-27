@@ -55,5 +55,12 @@
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-starter-model-openai</artifactId>
         </dependency>
+
+        <!-- 可选：开启 instancescale.ai.gateway.nacos.enabled 后从 Nacos 发现下游 Agent -->
+        <dependency>
+            <groupId>com.alibaba.nacos</groupId>
+            <artifactId>nacos-client</artifactId>
+            <optional>true</optional>
+        </dependency>
     </dependencies>
 </project>

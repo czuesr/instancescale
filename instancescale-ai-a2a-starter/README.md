@@ -39,6 +39,9 @@ instancescale:
       name: echo-agent
       url: http://localhost:8081
       task-timeout: 120s
+      # nacos:
+      #   enabled: true
+      #   server-addr: 127.0.0.1:8848
 ```
 
 ```java
@@ -71,3 +74,4 @@ public class EchoSkill implements SkillHandler {
 - `tasks/cancel` 只更新状态，不中断正在执行的 Handler。
 - 默认线程池最多 8 个并发任务，队列为 `SynchronousQueue`，满了会拒绝并返回 `-32603`。
 - 默认任务只在内存里。多实例或重启后，`tasks/get` 看不到别的进程写过的任务。
+- Nacos 注册默认关闭。打开 `instancescale.ai.a2a.nacos.enabled` 后，应用就绪时注册临时实例，退出时注销。
