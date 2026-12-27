@@ -50,4 +50,19 @@ public class McpClientProperties {
      * 多连接配置，key 为 connection 名
      */
     private Map<String, McpConnectionProperties> connections = new LinkedHashMap<>();
+
+    /**
+     * 可选的 Nacos 地址解析。连接写了 nacos-service 且没写 url 时使用。
+     */
+    private Nacos nacos = new Nacos();
+
+    @Data
+    public static class Nacos {
+        private boolean enabled = false;
+        private String serverAddr = "127.0.0.1:8848";
+        private String namespace = "";
+        private String group = "DEFAULT_GROUP";
+        private String username = "";
+        private String password = "";
+    }
 }

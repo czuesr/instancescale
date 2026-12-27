@@ -18,6 +18,8 @@ import com.instancescale.template.mq.body.OrderCreatedMqBody;
 import com.instancescale.template.mq.constants.MqConstants;
 import com.instancescale.template.persistence.dao.OrderDao;
 import com.instancescale.template.persistence.dao.ProductDao;
+import com.instancescale.template.payment.PaymentCharge;
+import com.instancescale.template.payment.PaymentGateway;
 import com.instancescale.template.persistence.po.OrderPo;
 import com.instancescale.template.persistence.po.ProductPo;
 import com.instancescale.template.service.api.order.OrderApiService;
@@ -55,6 +57,7 @@ public class OrderApiServiceImpl implements OrderApiService {
     private final ProductDao productDao;
     private final LocalMessageTemplate localMessageTemplate;
     private final RocketMQProperties rocketMQProperties;
+    private final PaymentGateway paymentGateway;
 
     private static final String ORDER_TOPIC = MqConstants.ORDER_TOPIC_NAME;
     private static final String ORDER_TAG = MqConstants.ORDER_CREATED_TAG;
@@ -181,11 +184,31 @@ public class OrderApiServiceImpl implements OrderApiService {
     )
     @Transactional(rollbackFor = Exception.class)
     public void pay(Long id) {
-        requireOwnOrder(id);
+        pay(id, null);
+    }
+
+    @Override
+    @PreventDuplication(
+            value = "'order-pay:' + T(com.instancescale.common.context.UserContext).get().userNo + ':' + #id",
+            expireSeconds = 3,
+            message = "订单正在支付中，请勿重复提交"
+    )
+    @Transactional(rollbackFor = Exception.class)
+    public void pay(Long id, String channel) {
+        OrderPo orderPo = requireOwnOrder(id);
+        if (orderPo.getStatus() == null || orderPo.getStatus() != OrderStatusEnum.UNPAID.getCode()) {
+            throw new InstanceScaleException(BaseErrorCode.INVALID_PARAMETER, "只有待支付订单可以支付");
+        }
+        paymentGateway.charge(new PaymentCharge(
+                orderPo.getOrderNo(),
+                orderPo.getUserNo(),
+                orderPo.getTotalAmount(),
+                channel
+        ));
         if (!orderDao.casStatus(id, currentUserNo(), OrderStatusEnum.UNPAID.getCode(), OrderStatusEnum.PAID.getCode())) {
             throw new InstanceScaleException(BaseErrorCode.INVALID_PARAMETER, "只有待支付订单可以支付");
         }
-        log.info("订单已支付: orderId={}", id);
+        log.info("订单已支付: orderId={}, orderNo={}", id, orderPo.getOrderNo());
     }
 
     @Override

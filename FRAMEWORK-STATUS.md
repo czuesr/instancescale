@@ -20,7 +20,7 @@
 | Platform | rocketmq / feign / job / file-starter / alert / userlog | 消息、调用、任务、文件、告警、操作日志 |
 | Extended | excel / datascope / tenant / generatecode | 默认不进反应堆 |
 | Business | feed | `-Pbusiness` |
-| AI | ai-skill / ai-a2a-starter / ai-gateway / mcp-client | `-Pai`；未接入 Nacos |
+| AI | ai-skill / ai-a2a-starter / ai-gateway / mcp-client | `-Pai`；A2A 与网关可选用 Nacos，默认关闭 |
 | Template | instancescale-template | 单独构建的开箱示例 |
 
 ## 已验证
@@ -37,6 +37,6 @@
 |--------|------|------|
 | P1 | Maven Central | 坐标仍是 `1.0-SNAPSHOT`，需要先本地 `mvn install` |
 | P2 | 网关集群 | 模板多实例令牌走 Redis；独立网关的集群路由仍需消费方环境验证 |
-| P3 | 模板履约 | 支付、发货是演示状态流转，没有接真实支付或物流 |
+| P3 | 模板履约 | 支付走可扩展通道，默认 `mock`；发货仍是状态流转，没有接物流 |
 
 历史升级记录见 [UPGRADE.md](UPGRADE.md) 与 [CHANGELOG.md](CHANGELOG.md)。

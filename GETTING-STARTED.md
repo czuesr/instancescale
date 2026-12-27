@@ -123,7 +123,7 @@ curl -X POST "http://localhost:8080/api/order/complete?id=<orderId>" -H "Authori
 curl -X POST "http://localhost:8080/api/order/cancel?id=<orderId>" -H "Authorization: Bearer <token>"
 ```
 
-待支付可取消并回补库存；支付、发货、确认收货按状态机推进。`POST /api/user/update` 会写入操作日志，可用 `GET /api/user/logs` 查看。修改密码：`POST /api/user/password`，成功后该用户全部令牌失效，需要重新登录。
+待支付可取消并回补库存。支付默认走 `mock` 通道，不需要商户号；也可以传 `channel`。发货、确认收货仍按状态机推进。`POST /api/user/update` 会写入操作日志，可用 `GET /api/user/logs` 查看。修改密码：`POST /api/user/password`，成功后该用户全部令牌失效，需要重新登录。
 
 注册必须提供 11 位手机号，以及 8 到 64 位且同时包含字母和数字的密码。注册成功会直接返回访问令牌。空邮箱和空昵称按未填写处理。Windows 下建议把 JSON 写到文件再用 `curl --data-binary @login.json`。模板默认不信任明文 `userNo` 请求头；网关模式请同时配置 `instancescale.security.gateway-token`。账号冻结后，已发出的登录令牌立即失效。
 

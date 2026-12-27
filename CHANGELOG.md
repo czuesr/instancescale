@@ -6,6 +6,8 @@
 
 ### Added
 
+- 模板支付通道抽象：`PaymentChannel` / `PaymentGateway`，默认 `mock`，订单支付成功后才改为已支付。
+- A2A Agent 可注册到 Nacos，AI Gateway 可订阅并在实例下线后移除；MCP HTTP 连接可用 Nacos 服务名解析地址。默认关闭。
 - 模板本地消息仓储 `TemplateLocalMessageRepository`，以及与 `ProductPo` / `OrderPo` 对齐的 schema 和演示种子数据。
 - Docker Compose `deps` 增加 RocketMQ NameServer 与 Broker。
 - `instancescale-boot-starter`：聚合监控、追踪、限流、锁、校验、重试、本地任务、Redis 与 Redisson。

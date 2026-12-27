@@ -86,7 +86,14 @@ flowchart LR
 
 `instancescale-ai-gateway` 是编排进程，也是一个可启动的 Spring Boot 应用（`AIGatewayApplication`）。它**不依赖** `instancescale-ai-a2a-starter`，自己带了一个基于 `Map` 的 `A2aClient`。两边要对齐的契约是：`tasks/send`、`messageType`+`text`、`sessionId` 为数字或空。
 
-启动时 `AgentRegistrar` 读取 `instancescale.ai.gateway.agents[].url`，对每个 URL `GET {url}/.well-known/agent.json`，用 Card 里的 `name` 放进进程内 `AgentRegistry`。配置项里的 `name` 不参与注册。这是启动期拉卡片，不是注册中心。父 POM 里虽然管理了 Nacos 客户端，**这四个模块没有接入 Nacos，也没有心跳和动态下线**。
+启动时 `AgentRegistrar` 读取 `instancescale.ai.gateway.agents[].url`，对每个 URL `GET {url}/.well-known/agent.json`，用 Card 里的 `name` 放进进程内 `AgentRegistry`。配置项里的 `name` 不参与注册。静态 URL 仍然可用。
+
+Nacos 发现默认关闭。打开后：
+
+- 下游设置 `instancescale.ai.a2a.nacos.enabled=true`，应用就绪后把 Agent 注册成临时实例。服务名默认是 Agent 名称，metadata 带 Card 的 `url`。心跳由 nacos-client 维持，进程退出时注销。
+- 网关设置 `instancescale.ai.gateway.nacos.enabled=true` 和 `instancescale.ai.gateway.nacos.services`，订阅这些服务。健康实例写入 `AgentRegistry`；实例下线或心跳丢失后从注册表移除。拉 Card 失败只记日志，等下一次变更再试。
+- `instancescale-ai-skill` 仍是进程内目录，不注册到 Nacos。
+- MCP 的 HTTP 连接可以不写 `url`，改写 `nacos-service`，并打开 `instancescale.mcp.client.nacos.enabled`。
 
 `POST` 不经过网关。用户入口是 `GET /api/gateway/ask?request=`：
 
@@ -121,7 +128,7 @@ flowchart LR
 
 ## 不在这套代码里的东西
 
-- 没有 Nacos / 其他注册中心的 Agent 发现。
+- Nacos 发现默认关闭；打开后也只覆盖 A2A 注册、网关订阅和 MCP HTTP 地址解析。
 - 没有持久化任务、没有取消正在执行的线程、没有推送和流式 A2A（Card 上这两项默认是 false）。
 - 没有可引用的吞吐或延迟数据。
 - Gateway 的路由和 Skill 的路由是两次独立的模型调用：前者选下游 Agent，后者在该 Agent 进程内选工具。

@@ -66,8 +66,44 @@ public class AgentRegistry {
         return sb.toString();
     }
 
+    /**
+     * 按 Agent 名称下线。Nacos 实例消失时调用。
+     */
+    public void unregister(String name) {
+        if (name != null) {
+            agents.remove(name);
+        }
+    }
+
+    /**
+     * 按注册 URL 下线，避免误删同名但地址已经换成静态配置的 Agent。
+     */
+    public void unregisterUrl(String url) {
+        if (url == null || url.isBlank()) {
+            return;
+        }
+        String normalized = trimSlash(url);
+        agents.entrySet().removeIf(entry -> normalized.equals(trimSlash(entry.getValue().url())));
+    }
+
+    public boolean containsUrl(String url) {
+        if (url == null || url.isBlank()) {
+            return false;
+        }
+        String normalized = trimSlash(url);
+        return agents.values().stream().anyMatch(info -> normalized.equals(trimSlash(info.url())));
+    }
+
     public AgentInfo getAgent(String name) {
         return agents.get(name);
+    }
+
+    private static String trimSlash(String url) {
+        String trimmed = url.trim();
+        while (trimmed.endsWith("/")) {
+            trimmed = trimmed.substring(0, trimmed.length() - 1);
+        }
+        return trimmed;
     }
 
     public record AgentInfo(String name, String url, Map<String, Object> card) {}

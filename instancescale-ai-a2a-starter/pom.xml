@@ -66,5 +66,12 @@
             <groupId>io.instancescale</groupId>
             <artifactId>instancescale-common</artifactId>
         </dependency>
+
+        <!-- 可选：开启 instancescale.ai.a2a.nacos.enabled 后向 Nacos 注册临时实例 -->
+        <dependency>
+            <groupId>com.alibaba.nacos</groupId>
+            <artifactId>nacos-client</artifactId>
+            <optional>true</optional>
+        </dependency>
     </dependencies>
 </project>

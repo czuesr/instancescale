@@ -100,6 +100,9 @@ instancescale:
     field-key: ${TEMPLATE_FIELD_KEY:gpH04CwivnR23vl817R3ZNnVerkgGk/SS2LLx86N4dY=}
     demo-login-enabled: ${TEMPLATE_DEMO_LOGIN_ENABLED:true}
     self-url: http://127.0.0.1:${server.port:8080}
+    payment:
+      # 默认 mock，不申请商户号。新增通道实现 PaymentChannel 后改这里或请求参数 channel。
+      default-channel: mock
   file:
     policy:
       max-bytes: 5242880

@@ -43,4 +43,20 @@ class AgentRegistryTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("name");
     }
+
+    @Test
+    void unregisterUrlRemovesOnlyThatAgent() {
+        A2aClient client = mock(A2aClient.class);
+        when(client.getAgentCard("http://weather")).thenReturn(Map.of("name", "weather"));
+        when(client.getAgentCard("http://report")).thenReturn(Map.of("name", "report"));
+        AgentRegistry registry = new AgentRegistry(client);
+        registry.register("http://weather");
+        registry.register("http://report");
+
+        registry.unregisterUrl("http://weather/");
+
+        assertThat(registry.getAgent("weather")).isNull();
+        assertThat(registry.getAgent("report").url()).isEqualTo("http://report");
+        assertThat(registry.containsUrl("http://report")).isTrue();
+    }
 }

@@ -66,9 +66,11 @@ public interface OrderApi {
     @PostMapping("/cancel")
     ApiResult<VoidResDto> cancel(@Parameter(description = "订单ID") @RequestParam Long id);
 
-    @Operation(summary = "模拟支付", description = "待支付订单标记为已支付，便于模板演示完整流转")
+    @Operation(summary = "支付订单", description = "待支付订单走支付通道。未指定 channel 时默认 mock，成功后标记为已支付")
     @PostMapping("/pay")
-    ApiResult<VoidResDto> pay(@Parameter(description = "订单ID") @RequestParam Long id);
+    ApiResult<VoidResDto> pay(
+            @Parameter(description = "订单ID") @RequestParam Long id,
+            @Parameter(description = "支付通道，默认 mock") @RequestParam(required = false) String channel);
 
     @Operation(summary = "模拟发货", description = "已支付订单标记为已发货")
     @PostMapping("/ship")

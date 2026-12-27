@@ -2,7 +2,7 @@
 
 编排进程：启动时按配置的 URL 拉取下游 Agent Card，请求到来时让模型选择 `agentName` + `skillId`，再发 `tasks/send`。状态：**快照**（`1.0-SNAPSHOT`）。
 
-总览见 [docs/AGENT.md](../docs/AGENT.md)。这里没有接入 Nacos。注册表是进程内的 `ConcurrentHashMap`，进程重启后重新拉卡片。
+总览见 [docs/AGENT.md](../docs/AGENT.md)。注册表是进程内的 `ConcurrentHashMap`。静态 URL 在启动时拉取；打开 Nacos 后还会订阅下游服务，实例下线后从注册表移除。默认不连接 Nacos。
 
 ## 包结构
 
@@ -23,6 +23,7 @@ com.instancescale.a2a.client
 | 类 | 作用 |
 |----|------|
 | `AgentRegistrar` | 启动时遍历 `instancescale.ai.gateway.agents[].url` |
+| `GatewayNacosDiscovery` | 订阅 Nacos 服务，健康实例写入注册表，下线后移除 |
 | `AgentRegistry` | 以 Agent Card 的 `name` 为 key |
 | `OrchestratorAgent` | 让模型做路由，再调用下游 |
 | `A2aClient` | `GET /.well-known/agent.json` 和 JSON-RPC |
@@ -39,6 +40,11 @@ instancescale:
       enabled: true
       agents:
         - url: http://localhost:8081
+      # nacos:
+      #   enabled: true
+      #   server-addr: 127.0.0.1:8848
+      #   services:
+      #     - echo-agent
 spring:
   ai:
     openai:
@@ -63,5 +69,6 @@ GET /api/gateway/ask?request=今天北京天气
 
 - 路由 JSON 可以是紧凑对象，也可以包在 markdown 代码块里。`agentName` 为 null 或解析失败时不调用下游。
 - Card 没有 `name` 时，启动注册抛出 `IllegalStateException`。
-- 某个下游在启动时连不上，注册会失败并中断启动。没有重试和健康检查。
+- 静态 URL 在启动时连不上，注册会失败并中断启动。
+- Nacos 发现里，单个实例暂时拉不到 Card 只记日志；实例从 Nacos 消失后会从注册表移除。
 - 和下游 Agent 分成两个进程部署。二者都声明了 `RestTemplate`，合在一个容器里时超时配置会互相覆盖。

@@ -12,7 +12,9 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.util.ClassUtils;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
@@ -121,5 +123,15 @@ public class A2aAutoConfiguration {
                     return thread;
                 }
         );
+    }
+
+    @Bean
+    @ConditionalOnMissingClass("com.alibaba.nacos.api.naming.NamingService")
+    @ConditionalOnProperty(prefix = "instancescale.ai.a2a.nacos", name = "enabled", havingValue = "true")
+    public Object a2aNacosClientMissing() {
+        if (!ClassUtils.isPresent("com.alibaba.nacos.api.naming.NamingService", getClass().getClassLoader())) {
+            throw new IllegalStateException("instancescale.ai.a2a.nacos.enabled=true 需要依赖 com.alibaba.nacos:nacos-client");
+        }
+        return Boolean.TRUE;
     }
 }

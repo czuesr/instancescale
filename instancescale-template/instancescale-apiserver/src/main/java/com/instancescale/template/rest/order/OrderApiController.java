@@ -117,12 +117,14 @@ public class OrderApiController implements OrderApi {
     }
 
     @Override
-    @Operation(summary = "模拟支付", description = "待支付订单标记为已支付")
+    @Operation(summary = "支付订单", description = "待支付订单走支付通道。未指定 channel 时默认 mock")
     @PostMapping("/pay")
     @RequireUserLogin
     @RateLimit(key = "'order-pay:' + T(com.instancescale.common.context.UserContext).get().userNo", limit = 20, windowSeconds = 60, message = "支付过于频繁，请稍后再试")
-    public ApiResult<VoidResDto> pay(@Parameter(description = "订单ID") @RequestParam Long id) {
-        orderApiService.pay(id);
+    public ApiResult<VoidResDto> pay(
+            @Parameter(description = "订单ID") @RequestParam Long id,
+            @Parameter(description = "支付通道，默认 mock") @RequestParam(required = false) String channel) {
+        orderApiService.pay(id, channel);
         return ApiResult.success(VoidResDto.VOID);
     }
 

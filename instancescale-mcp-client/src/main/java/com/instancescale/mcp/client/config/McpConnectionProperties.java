@@ -77,6 +77,16 @@ public class McpConnectionProperties {
     private String url;
 
     /**
+     * HTTP 连接未写 url 时，用这个 Nacos 服务名解析一台健康实例。
+     */
+    private String nacosService;
+
+    /**
+     * 解析 nacos-service 时的分组。空则使用 instancescale.mcp.client.nacos.group。
+     */
+    private String nacosGroup;
+
+    /**
      * streamable-http: endpoint 路径，默认 /mcp/stream
      */
     private String endpoint = "/mcp/stream";
