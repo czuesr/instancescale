@@ -57,32 +57,7 @@ jobs:
           bash scripts/smoke.sh
           tail -n 80 /tmp/template.log
 
-      - name: Runtime smoke (Windows)
-        if: runner.os == 'Windows'
-        shell: bash
-        run: |
-          docker compose --profile deps up -d
-          wait_ok() {
-            local name="$1"
-            shift
-            for i in $(seq 1 40); do
-              if "$@"; then
-                return 0
-              fi
-              sleep 3
-            done
-            echo "timeout waiting for $name"
-            docker compose --profile deps ps
-            return 1
-          }
-          wait_ok postgres docker compose --profile deps exec -T postgres pg_isready -U postgres -d instancescale_user
-          wait_ok minio-init bash -c 'status="$(docker inspect -f "{{.State.Status}} {{.State.ExitCode}}" "$(docker compose --profile deps ps -aq minio-init)")"; echo "$status" | grep -q "^exited 0$"'
-          wait_ok rocketmq-broker docker compose --profile deps exec -T rocketmq-broker bash -c "echo > /dev/tcp/127.0.0.1/10911"
-          wait_ok rocketmq-init bash -c 'status="$(docker inspect -f "{{.State.Status}} {{.State.ExitCode}}" "$(docker compose --profile deps ps -aq rocketmq-init)")"; echo "$status" | grep -q "^exited 0$"'
-          java -jar instancescale-template/instancescale-apiserver/target/instancescale-apiserver-1.0.0-SNAPSHOT.jar > template.log 2>&1 &
-          wait_ok template-health curl -fsS http://localhost:8080/actuator/health
-          if ! powershell -NoProfile -File scripts/smoke.ps1; then
-            tail -n 80 template.log
-            exit 1
-          fi
+      # GitHub-hosted windows-latest exposes a Windows-container Docker engine.
+      # The deps images are Linux-only, so runtime smoke stays on ubuntu-latest.
+      # This job still builds and tests the framework and template on Windows.
 
