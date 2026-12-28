@@ -25,7 +25,7 @@
 从 3.4 升到 4.1 时已处理的破坏性变更：
 
 - Starter 更名：`spring-boot-starter-web` → `spring-boot-starter-webmvc`；`spring-boot-starter-aop` → `spring-boot-starter-aspectj`。
-- RestTemplate / RestClient：`RestTemplateCustomizer` 迁到 `org.springframework.boot.restclient`，需 `spring-boot-starter-restclient`。
+- RestTemplate / RestClient：`RestTemplateCustomizer` 迁到 `org.springframework.boot.restclient`。只有需要 RestTemplate / RestClient 透传时才加 `spring-boot-starter-restclient`；仅 Servlet 入站 Trace 不需要它。
 - Jackson 3：实现类改用 `tools.jackson.*`，注解仍用 `com.fasterxml.jackson.annotation`。自定义序列化走 `JsonMapper.builder()`、`ValueSerializer` / `ValueDeserializer`。
 - Actuator 健康检查包名改为 `org.springframework.boot.health.contributor`；指标定制器迁到 `org.springframework.boot.micrometer.metrics.autoconfigure`。
 - `EnvironmentPostProcessor` 使用 `org.springframework.boot.EnvironmentPostProcessor`，`spring.factories` 同步改 key。

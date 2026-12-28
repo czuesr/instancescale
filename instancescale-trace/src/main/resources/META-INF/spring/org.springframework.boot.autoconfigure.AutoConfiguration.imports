@@ -1,1 +1,2 @@
 com.instancescale.trace.TraceAutoConfiguration
+com.instancescale.trace.TraceRestClientAutoConfiguration

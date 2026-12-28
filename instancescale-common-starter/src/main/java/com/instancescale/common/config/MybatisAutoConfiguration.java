@@ -60,7 +60,7 @@ public class MybatisAutoConfiguration {
     }
 
     /**
-     * 将 {@link OffsetDateTime} 按 UTC 读写 timestamp 列。
+     * 将 {@link OffsetDateTime} 按 UTC 读写 timestamp / timestamptz 列。
      */
     @Bean
     @ConditionalOnClass({ConfigurationCustomizer.class, UtcOffsetDateTimeTypeHandler.class})
@@ -69,6 +69,7 @@ public class MybatisAutoConfiguration {
             UtcOffsetDateTimeTypeHandler handler = new UtcOffsetDateTimeTypeHandler();
             configuration.getTypeHandlerRegistry().register(OffsetDateTime.class, handler);
             configuration.getTypeHandlerRegistry().register(OffsetDateTime.class, JdbcType.TIMESTAMP, handler);
+            configuration.getTypeHandlerRegistry().register(OffsetDateTime.class, JdbcType.TIMESTAMP_WITH_TIMEZONE, handler);
             configuration.getTypeHandlerRegistry().register(OffsetDateTime.class, JdbcType.OTHER, handler);
         };
     }

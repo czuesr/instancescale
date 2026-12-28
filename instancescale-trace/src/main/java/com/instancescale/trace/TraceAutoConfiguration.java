@@ -6,12 +6,12 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.restclient.RestClientCustomizer;
-import org.springframework.boot.restclient.RestTemplateCustomizer;
 import org.springframework.context.annotation.Bean;
 
 /**
- * 链路追踪自动配置：Servlet Filter +（可选）WebFlux WebFilter + RestTemplate 透传。
+ * 链路追踪自动配置：Servlet Filter +（可选）WebFlux WebFilter。
+ * RestTemplate / RestClient 透传见 {@link TraceRestClientAutoConfiguration}，
+ * 避免在没有 {@code spring-boot-restclient} 时加载 Boot 4 的 RestClient 类型。
  */
 @AutoConfiguration
 @ConditionalOnProperty(prefix = TraceProperties.PREFIX, name = "enabled", havingValue = "true", matchIfMissing = true)
@@ -44,17 +44,5 @@ public class TraceAutoConfiguration {
     @ConditionalOnMissingBean
     public MdcTraceTaskDecorator mdcTraceTaskDecorator() {
         return new MdcTraceTaskDecorator();
-    }
-
-    @Bean
-    @ConditionalOnClass(RestTemplateCustomizer.class)
-    public RestTemplateCustomizer traceRestTemplateCustomizer(TraceRestTemplateInterceptor interceptor) {
-        return restTemplate -> restTemplate.getInterceptors().add(interceptor);
-    }
-
-    @Bean
-    @ConditionalOnClass(RestClientCustomizer.class)
-    public RestClientCustomizer traceRestClientCustomizer(TraceRestTemplateInterceptor interceptor) {
-        return builder -> builder.requestInterceptor(interceptor);
     }
 }
