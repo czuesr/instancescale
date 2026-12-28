@@ -36,7 +36,7 @@
 ### Added
 
 - 模板订单支付、发货、确认收货接口，以及当前用户操作日志查询。
-- `UtcOffsetDateTimeTypeHandler`：`timestamp` 列按 UTC 读写，并覆盖默认 `OffsetDateTime` 处理器。
+- `UtcOffsetDateTimeTypeHandler`：`timestamp` 与 `timestamptz` 列按 UTC 读写，并覆盖默认 `OffsetDateTime` 处理器。
 - 模板修改密码接口 `POST /api/user/password`，成功后吊销该用户全部令牌。
 - 注册回滚消费者：永久失败时冻结对应用户。
 - JDBC 连接初始化设置会话时区为 UTC。
@@ -57,6 +57,9 @@
 
 ### Fixed
 
+- `instancescale-trace` 在只有 Servlet Web、没有 `spring-boot-restclient` 时可以启动。RestTemplate / RestClient 透传改到独立自动配置。
+- `UtcOffsetDateTimeTypeHandler` 可以读写 PostgreSQL `timestamptz`，不再把该列强制转成 `LocalDateTime`。
+- `instancescale-parent` 用固定的 `instancescale.version` 管理内部模块。消费方项目版本与框架版本不同时，不再解析到消费方版本的框架构件。
 - Feign 调用经过 Resilience4j 熔断器。OPEN 时不再发起远程调用，异常仍交给重试和 fallback。
 - 明文 `userNo` 只在 `instancescale.security.bind-user-no-header=true` 时生效。只配置 `gateway-token` 不会重新信任该请求头。`/admin/**` 使用同一规则。
 - `FallbackCache` 在 Redis 健康时先读 Redis，并丢掉过期的本地 L1。

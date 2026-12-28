@@ -64,6 +64,8 @@ public class MybatisConfig {
         sqlSessionFactory.getConfiguration().getTypeHandlerRegistry()
                 .register(java.time.OffsetDateTime.class, org.apache.ibatis.type.JdbcType.TIMESTAMP, utcHandler);
         sqlSessionFactory.getConfiguration().getTypeHandlerRegistry()
+                .register(java.time.OffsetDateTime.class, org.apache.ibatis.type.JdbcType.TIMESTAMP_WITH_TIMEZONE, utcHandler);
+        sqlSessionFactory.getConfiguration().getTypeHandlerRegistry()
                 .register(java.time.OffsetDateTime.class, org.apache.ibatis.type.JdbcType.OTHER, utcHandler);
         return sqlSessionFactory;
     }

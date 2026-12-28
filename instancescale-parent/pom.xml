@@ -45,6 +45,8 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
+        <!-- 写死框架版本。消费方 parent 或 import 本 POM 时，${project.version} 会变成消费方自己的版本。 -->
+        <instancescale.version>1.0-SNAPSHOT</instancescale.version>
 
         <!-- Spring 生态版本 -->
         <spring-cloud.version>2025.1.6</spring-cloud.version>
@@ -536,7 +538,7 @@
 
             <!-- ============================================================
                  instancescale 内部模块
-                 所有内部模块统一使用 ${project.version} 跟随父 POM 版本发布，
+                 所有内部模块统一使用 ${instancescale.version}，发版时与 parent 版本一起改。
                  确保模块间版本一致性。模块按职责分为：
                  - 模型层：instancescale-model-*（数据模型定义、MyBatis 映射）
                  - 通用层：instancescale-common-*（公共工具、启动器）
@@ -546,152 +548,152 @@
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-model-core</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-model-mybatis</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-model</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-common</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-common-core</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-common-starter</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-boot-starter</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-cache</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-feign</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-lock</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-rocketmq</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-userlog</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-generatecode</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-file-starter</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-parameterValid</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-mcp-client</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-ai-a2a-starter</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-ai-skill</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-ai-gateway</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-crypto</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-excel</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-tenant</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-datascope</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-retry</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-job</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-alert</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-monitor</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-rate-limiter</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-feed</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.instancescale</groupId>
                 <artifactId>instancescale-trace</artifactId>
-                <version>${project.version}</version>
+                <version>${instancescale.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

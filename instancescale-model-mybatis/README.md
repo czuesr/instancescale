@@ -7,8 +7,8 @@ MyBatis-Plus 持久化底座：`BasePo`、UTC `OffsetDateTime` 读写、枚举 T
 ## 能力
 
 - `BasePo`：`id`、审计字段、乐观锁 `version`、逻辑删除 `deleted`
-- `UtcOffsetDateTimeTypeHandler`：`timestamp` 列按 UTC 读写
+- `UtcOffsetDateTimeTypeHandler`：`timestamp` 和 `timestamptz` 列按 UTC 读写
 - `AbstractStringEnumTypeHandler` / `AbstractByteEnumTypeHandler`
 - `InstanceScaleBaseMapper`
 
-JDBC 会话需要 `SET TIME ZONE 'UTC'`。模板在 Hikari `connection-init-sql` 里已经设置。
+`timestamp` 列存 UTC 墙钟。`timestamptz` 列按瞬时写入 UTC。映射未声明 `jdbcType` 时，处理器根据参数类型区分这两种列。`UtcOffsetDateTimePostgresTest` 会在本机 PostgreSQL 可用时，于非 UTC 会话时区下分别读写这两类列；CI 的框架单测阶段如果连不上数据库，这条测试会跳过。模板仍在 Hikari `connection-init-sql` 里执行 `SET TIME ZONE 'UTC'`，供其它 SQL 使用。

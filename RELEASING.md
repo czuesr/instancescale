@@ -25,7 +25,7 @@
 </settings>
 ```
 
-5. 把版本从 `1.0-SNAPSHOT` 改成发布版本，例如 `1.0.0`。Central 不接受 `-SNAPSHOT`。模板版本可以继续单独编号，但模板本身不发布。
+5. 把版本从 `1.0-SNAPSHOT` 改成发布版本，例如 `1.0.0`。同时改 `instancescale-parent` 里的 `instancescale.version`，内部模块版本跟这个属性走。Central 不接受 `-SNAPSHOT`。模板版本可以继续单独编号，但模板本身不发布。
 
 ## 构建并上传
 
